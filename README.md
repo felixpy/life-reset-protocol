@@ -13,7 +13,7 @@
 [![Languages: 7](https://img.shields.io/badge/languages-7-22252b?style=flat)](src/i18n/messages)
 [![Cloudflare Pages](https://img.shields.io/badge/Cloudflare-Pages-f38020?style=flat&logo=cloudflare&logoColor=white)](https://oneday-protocol.pages.dev)
 
-<img src="public/images/hero-engraving.png" alt="Monochrome engraving of a figure at the edge of a concentric vortex" width="920">
+<a href="https://x.com/thedankoe/status/2010751592346030461"><img src="https://pbs.twimg.com/media/G-efypCbQAEEi8a?format=jpg&amp;name=900x900" alt="Cover of Dan Koe’s essay How to fix your entire life in 1 day" width="900"></a>
 
 </div>
 
@@ -58,6 +58,6 @@ See [Architecture](docs/architecture.md), [Deployment](docs/deployment.md), and 
 
 ## Credits
 
-The exercises are an independent adaptation of Dan Koe’s essay _How to fix your entire life in 1 day_. The site credits the source and uses the supplied **fixlife** design and artwork. [Original post](https://x.com/thedankoe/status/2010751592346030461) · [Author’s newsletter](https://letters.thedankoe.com/p/how-to-fix-your-entire-life-in-1)
+The exercises are an independent adaptation of Dan Koe’s essay _How to fix your entire life in 1 day_. [Original post](https://x.com/thedankoe/status/2010751592346030461) · [Author’s newsletter](https://letters.thedankoe.com/p/how-to-fix-your-entire-life-in-1)
 
 The application code is released under the [MIT License](LICENSE). See [asset attribution](docs/credits.md) for images, fonts, and icons.
