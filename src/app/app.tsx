@@ -1,4 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
+import { flushSync } from 'react-dom'
+import { MotionConfig } from 'motion/react'
+import { Download, Pencil } from 'lucide-react'
 import { navigate, useRoute, type Route } from './navigation'
 import {
   changeLevers,
@@ -11,7 +14,10 @@ import {
 } from '../domain/session'
 import { prompts, type NoteId } from '../domain/protocol'
 import { useWorkspace, updateWorkspace } from '../storage/workspace'
-import { useMessages } from '../i18n'
+import { getMessages, useMessages } from '../i18n'
+import { prepareLocaleFonts } from '../i18n/fonts'
+import { getVisuals } from '../i18n/messages/visuals'
+import { locales } from '../i18n/locales'
 import { Home } from '../features/home/home'
 import { Mind } from '../features/mind/mind'
 import { Protocol } from '../features/protocol/protocol'
@@ -24,9 +30,11 @@ export function App() {
   const { workspace, status } = useWorkspace()
   const { locale, current } = workspace
   const m = useMessages(locale)
+  const visual = getVisuals(locale)
   const route = useRoute()
   const [notice, setNotice] = useState<{ message: string; error?: boolean } | null>(null)
   const [day, setDay] = useState(() => new Date())
+  const [editingSheet, setEditingSheet] = useState(false)
   const dayKey = localDay(day)
   const resume: Route = { act: 'protocol', phase: current?.cursor.phase ?? 'morning' }
   const sample = useMemo(() => makeSample(m, new Date(`${dayKey}T12:00:00`)), [m, dayKey])
@@ -76,11 +84,17 @@ export function App() {
     mutate((session) => writeNote(session, id, text))
   }
 
+  function printSheet() {
+    flushSync(() => setEditingSheet(false))
+    window.print()
+  }
+
   const dataMenu = (
     <DataMenu
       workspace={workspace}
       session={route.act === 'game' ? sheet : current}
       m={m}
+      labels={visual.game}
       reset={() => {
         updateWorkspace((previous) => ({
           ...previous,
@@ -107,79 +121,105 @@ export function App() {
       m={m}
       locale={locale}
       setLocale={(selection) => updateWorkspace((previous) => ({ ...previous, locale: selection }))}
+      prepareLocale={(selection) =>
+        prepareLocaleFonts(selection, getMessages(selection), route, current?.cursor.prompt)
+      }
       mode={mode}
-      extras={route.act === 'protocol' || route.act === 'game' ? dataMenu : undefined}
+      extras={dataMenu}
+      pageTools={
+        route.act === 'game' && (
+          <>
+            {!preview && (
+              <button
+                type="button"
+                className="pill pill--outline small"
+                aria-pressed={editingSheet}
+                onClick={() => setEditingSheet((value) => !value)}
+              >
+                <Pencil size={14} /> {editingSheet ? m.ui.done : m.ui.edit}
+              </button>
+            )}
+            <button type="button" className="pill small" onClick={printSheet}>
+              <Download size={15} /> {m.ui.print}
+            </button>
+          </>
+        )
+      }
     />
   )
 
   return (
-    <div className={`app app--${mode}`} data-act={route.act} data-phase={phase ?? undefined}>
-      {route.act !== 'home' && header}
-      {(status !== 'ready' || notice) && (
-        <p
-          className="notice no-print"
-          role={status !== 'ready' || notice?.error ? 'alert' : 'status'}
-        >
-          {status === 'invalid'
-            ? m.ui.invalidStorage
-            : status === 'writeFailed'
-              ? m.ui.storageError
-              : notice?.message}
-        </p>
-      )}
-      {route.act === 'home' && (
-        <Home
-          m={m}
-          resume={resume}
-          answered={prompts.filter((id) => current?.notes[id]?.trim()).length}
-          header={header}
-        />
-      )}
-      {route.act === 'mind' && (
-        <Mind
-          chapter={route.chapter}
-          m={m}
-          current={current}
-          note={note}
-          select={(egoStage) => mutate((session) => ({ ...session, egoStage }))}
-          resume={resume}
-        />
-      )}
-      {route.act === 'protocol' && (
-        <Protocol
-          phase={route.phase}
-          m={m}
-          current={current}
-          note={note}
-          selectPrompt={(prompt) =>
-            mutate((session) => ({ ...session, cursor: { phase: 'morning', prompt } }))
-          }
-          updateLevers={(items) => mutate((session) => changeLevers(session, items, dayKey))}
-          compile={() => {
-            if (current?.notes.q13 && !current.notes.identityStatement)
-              note('identityStatement', current.notes.q13)
-            navigate({ act: 'game' })
-          }}
-        />
-      )}
-      {route.act === 'game' && (
-        <Game
-          key={isSample ? 'sample' : (archive?.id ?? 'active')}
-          m={m}
-          session={sheet}
-          day={day}
-          preview={preview}
-          note={note}
-          levers={(items) => mutate((session) => changeLevers(session, items, dayKey))}
-          rules={(rules) => mutate((session) => ({ ...session, rules }))}
-          toggle={(id) => mutate((session) => toggleLever(session, id, dayKey))}
-        />
-      )}
-      {(route.act === 'home' ||
-        route.act === 'mind' ||
-        route.act === 'game' ||
-        phase !== 'morning') && <Footer m={m} full={route.act === 'home'} />}
-      <MobileNav route={route} resume={resume} m={m} />
-    </div>
+    <MotionConfig reducedMotion="user">
+      <div className={`app app--${mode}`} data-act={route.act} data-phase={phase ?? undefined}>
+        {header}
+        {(status !== 'ready' || notice) && (
+          <p
+            className="notice no-print"
+            role={status !== 'ready' || notice?.error ? 'alert' : 'status'}
+          >
+            {status === 'invalid'
+              ? m.ui.invalidStorage
+              : status === 'writeFailed'
+                ? m.ui.storageError
+                : notice?.message}
+          </p>
+        )}
+        {route.act === 'home' && (
+          <Home
+            m={m}
+            resume={resume}
+            answered={prompts.filter((id) => current?.notes[id]?.trim()).length}
+          />
+        )}
+        {route.act === 'mind' && (
+          <Mind
+            chapter={route.chapter}
+            m={m}
+            visual={visual}
+            current={current}
+            note={note}
+            select={(egoStage) => mutate((session) => ({ ...session, egoStage }))}
+            resume={resume}
+          />
+        )}
+        {route.act === 'protocol' && (
+          <Protocol
+            phase={route.phase}
+            m={m}
+            current={current}
+            note={note}
+            selectPrompt={(prompt) =>
+              mutate((session) => ({ ...session, cursor: { phase: 'morning', prompt } }))
+            }
+            updateLevers={(items) => mutate((session) => changeLevers(session, items, dayKey))}
+            compile={() => {
+              if (current?.notes.q13 && !current.notes.identityStatement)
+                note('identityStatement', current.notes.q13)
+              navigate({ act: 'game' })
+            }}
+          />
+        )}
+        {route.act === 'game' && (
+          <Game
+            key={isSample ? 'sample' : (archive?.id ?? 'active')}
+            m={m}
+            labels={visual.game}
+            locale={locales[locale].tag}
+            editing={editingSheet}
+            setEditing={setEditingSheet}
+            printSheet={printSheet}
+            session={sheet}
+            day={day}
+            preview={preview}
+            note={note}
+            levers={(items) => mutate((session) => changeLevers(session, items, dayKey))}
+            rules={(rules) => mutate((session) => ({ ...session, rules }))}
+            toggle={(id) => mutate((session) => toggleLever(session, id, dayKey))}
+          />
+        )}
+        <Footer m={m} full={route.act === 'home'} />
+        <MobileNav route={route} resume={resume} m={m} />
+      </div>
+    </MotionConfig>
   )
 }

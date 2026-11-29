@@ -17,8 +17,6 @@ export const ja: Messages = {
     minute: '15分',
     sampleSheet: 'サンプルシートを見る',
     source: 'Xで原文を読む',
-    read: '読む',
-    original: '原文',
     builtBy: '制作',
     note: '気づきのメモ · 立ち止まって考える',
     carry: '第2幕',

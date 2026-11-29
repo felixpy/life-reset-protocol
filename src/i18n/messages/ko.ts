@@ -17,8 +17,6 @@ export const ko: Messages = {
     minute: '15분',
     sampleSheet: '예시 시트 보기',
     source: 'X에서 원문 읽기',
-    read: '읽기',
-    original: '원문',
     builtBy: '제작',
     note: '현장 노트 · 잠시 멈춰 살피기',
     carry: '2막',

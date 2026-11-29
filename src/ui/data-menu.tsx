@@ -1,14 +1,17 @@
 import { useRef, useState } from 'react'
-import { Archive, Ellipsis, FileDown, FileUp, RotateCcw } from 'lucide-react'
+import { Archive, Ellipsis, FileDown, FileUp, Sparkles, Trash2 } from 'lucide-react'
+import { Link } from '../app/navigation'
 import { exportMarkdown, exportWorkspace } from '../domain/exports'
 import { parseWorkspace, type Session, type Workspace } from '../domain/session'
 import type { Messages } from '../i18n'
+import type { VisualCopy } from '../i18n/messages/visuals'
 import { Sheet } from './dialog'
 
 export function DataMenu({
   workspace,
   session,
   m,
+  labels,
   reset,
   restore,
   showArchive,
@@ -17,6 +20,7 @@ export function DataMenu({
   workspace: Workspace
   session: Session | null
   m: Messages
+  labels: VisualCopy['game']
   reset: () => void
   restore: (value: Workspace) => void
   showArchive: (session: Session) => void
@@ -63,52 +67,65 @@ export function DataMenu({
         <Ellipsis size={19} />
       </button>
       {open && (
-        <Sheet title={m.ui.data} closeLabel={m.ui.close} onClose={() => setOpen(false)}>
+        <Sheet
+          title={labels.data}
+          badge={labels.local}
+          closeLabel={m.ui.close}
+          onClose={() => setOpen(false)}
+        >
           <div className="data-actions">
             <button
               type="button"
+              aria-label={m.ui.markdown}
               onClick={() => {
                 exportMarkdown(m, session)
                 setOpen(false)
               }}
             >
-              <FileDown size={17} /> {m.ui.markdown}
+              <FileDown size={17} /> {labels.markdown}
             </button>
             <button
               type="button"
+              aria-label={m.ui.backup}
               onClick={() => {
                 exportWorkspace(workspace)
                 setOpen(false)
               }}
             >
-              <FileDown size={17} /> {m.ui.backup}
+              <FileDown size={17} /> {labels.backup}
             </button>
             <button
               type="button"
+              aria-label={m.ui.restore}
               onClick={() => {
                 input.current?.click()
                 setOpen(false)
               }}
             >
-              <FileUp size={17} /> {m.ui.restore}
+              <FileUp size={17} /> {labels.restore}
             </button>
+            <Link to={{ act: 'game', sample: true }} onClick={() => setOpen(false)}>
+              <Sparkles size={17} /> {labels.sample}
+            </Link>
             <button
               type="button"
+              className="data-reset"
+              aria-label={m.ui.newSession}
               onClick={() => {
                 setOpen(false)
                 if (!workspace.current || window.confirm(m.ui.resetConfirm)) reset()
               }}
             >
-              <RotateCcw size={17} /> {m.ui.newSession}
+              <Trash2 size={17} /> {labels.reset}
             </button>
           </div>
-          <div className="archives">
-            <h2 className="meta">
-              <Archive size={16} />
-              {m.ui.archive}
-            </h2>
-            {workspace.archives.length ? (
-              workspace.archives.map((entry) => (
+          {workspace.archives.length > 0 && (
+            <div className="archives">
+              <h2 className="meta">
+                <Archive size={16} />
+                {m.ui.archive}
+              </h2>
+              {workspace.archives.map((entry) => (
                 <button
                   type="button"
                   key={entry.id}
@@ -120,11 +137,9 @@ export function DataMenu({
                   <time dateTime={entry.startedOn}>{entry.startedOn}</time>
                   <span>{entry.notes.vision || entry.notes.yearGoal || m.ui.gameSheet}</span>
                 </button>
-              ))
-            ) : (
-              <p className="subtle">{m.ui.noArchive}</p>
-            )}
-          </div>
+              ))}
+            </div>
+          )}
         </Sheet>
       )}
     </>

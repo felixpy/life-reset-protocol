@@ -3,17 +3,7 @@ import { Link, type Route } from '../../app/navigation'
 import type { Messages } from '../../i18n'
 import { heroImage } from '../../ui/paths'
 
-export function Home({
-  m,
-  resume,
-  answered,
-  header,
-}: {
-  m: Messages
-  resume: Route
-  answered: number
-  header: React.ReactNode
-}) {
+export function Home({ m, resume, answered }: { m: Messages; resume: Route; answered: number }) {
   const firstChapter: Route = { act: 'mind', chapter: 'identity' }
   const options: Route[] = [firstChapter, resume, { act: 'game', sample: true }]
 
@@ -21,7 +11,6 @@ export function Home({
     <main id="content" tabIndex={-1} className="home">
       <section className="hero">
         <img className="hero-art" src={heroImage} alt="" fetchPriority="high" />
-        {header}
         <div className="shell hero-content">
           <h1>
             {m.home.title.map((line) => (

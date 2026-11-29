@@ -1,16 +1,25 @@
-import { useState, type ReactNode } from 'react'
-import { ArrowUpRight, BookOpen, Gamepad2, Globe2, House, PenLine, Check } from 'lucide-react'
+import { useRef, useState, type ReactNode } from 'react'
+import {
+  ArrowUpRight,
+  BadgeCheck,
+  BookOpen,
+  Compass,
+  Globe2,
+  PenLine,
+  Target,
+  Check,
+} from 'lucide-react'
 import { Link, type Route } from '../app/navigation'
 import { localeCodes, locales, type Locale } from '../i18n/locales'
 import type { Messages } from '../i18n'
 import { Sheet } from './dialog'
-import { authorImage, brand, essay, maker, makerImage, source } from './paths'
+import { author, authorImage, brand, essay, maker, makerImage, source } from './paths'
 
 const acts = [
-  { key: 'home', icon: House },
+  { key: 'home', icon: Compass },
   { key: 'mind', icon: BookOpen },
   { key: 'protocol', icon: PenLine },
-  { key: 'game', icon: Gamepad2 },
+  { key: 'game', icon: Target },
 ] as const
 
 export function actRoute(act: Route['act'], resume: Route): Route {
@@ -24,19 +33,48 @@ export function Header({
   resume,
   locale,
   setLocale,
+  prepareLocale,
   m,
   extras,
+  pageTools,
   mode = 'light',
 }: {
   route: Route
   resume: Route
   locale: Locale
   setLocale: (locale: Locale) => void
+  prepareLocale: (locale: Locale) => Promise<void>
   m: Messages
   extras?: ReactNode
+  pageTools?: ReactNode
   mode?: 'light' | 'dark' | 'hero'
 }) {
   const [open, setOpen] = useState(false)
+  const [loading, setLoading] = useState(false)
+  const requested = useRef<Locale | null>(null)
+
+  function close() {
+    requested.current = null
+    setLoading(false)
+    setOpen(false)
+  }
+
+  async function choose(code: Locale) {
+    if (code === locale) {
+      close()
+      return
+    }
+    requested.current = code
+    setLoading(true)
+    try {
+      await prepareLocale(code)
+    } finally {
+      if (requested.current === code) {
+        setLocale(code)
+        close()
+      }
+    }
+  }
   return (
     <header className={`top-header no-print top-header--${mode}`}>
       <div className="shell header-grid">
@@ -56,6 +94,7 @@ export function Header({
           ))}
         </nav>
         <div className="header-tools">
+          {pageTools && <div className="header-page-tools">{pageTools}</div>}
           <button
             type="button"
             className="language-button"
@@ -73,19 +112,17 @@ export function Header({
           variant="language"
           title={`${m.ui.language} · ${localeCodes.length}`}
           closeLabel={m.ui.close}
-          onClose={() => setOpen(false)}
+          onClose={close}
         >
-          <div className="language-list">
+          <div className="language-list" aria-busy={loading}>
             {localeCodes.map((code) => (
               <button
                 key={code}
                 type="button"
                 lang={locales[code].tag}
                 aria-pressed={code === locale}
-                onClick={() => {
-                  setLocale(code)
-                  setOpen(false)
-                }}
+                disabled={loading}
+                onClick={() => void choose(code)}
               >
                 <span className="meta">{code.toUpperCase()}</span>
                 {locales[code].label}
@@ -102,14 +139,14 @@ export function Header({
 export function MobileNav({ route, resume, m }: { route: Route; resume: Route; m: Messages }) {
   return (
     <nav className="bottom-nav no-print" aria-label={m.ui.navigation}>
-      {acts.map(({ key, icon: Icon }) => (
+      {acts.map(({ key, icon: Icon }, index) => (
         <Link
           key={key}
           to={actRoute(key, resume)}
           aria-current={key === route.act ? 'page' : undefined}
         >
           <Icon size={17} aria-hidden="true" />
-          <span>{m.ui[key]}</span>
+          <span>{index === 0 ? m.ui.home : m.home.acts[index - 1].title}</span>
         </Link>
       ))}
     </nav>
@@ -120,31 +157,41 @@ export function Footer({ m, full = false }: { m: Messages; full?: boolean }) {
   return (
     <footer className={`source-footer no-print${full ? ' source-footer--home' : ''}`}>
       <div className="shell source-inner">
-        <div className="source-author">
+        <a
+          className="source-author"
+          href={author}
+          target="_blank"
+          rel="noreferrer"
+          aria-label="Dan Koe (@thedankoe)"
+        >
           <img src={authorImage} alt="" width="44" height="44" />
           <div>
             <div className="source-credit">
-              Dan Koe <span className="signal-dot" /> <span>{m.ui.original}</span>
+              <strong>Dan Koe</strong>
+              <BadgeCheck size={14} aria-hidden="true" />
+              <span>@thedankoe</span>
             </div>
             <div className="source-title" lang="en">
               {essay}
             </div>
           </div>
-        </div>
+        </a>
         <div className="source-actions">
           {full && <span className="source-url">{source.slice(8)}</span>}
           <a className="pill source-link" href={source} target="_blank" rel="noreferrer">
-            <span aria-hidden="true">𝕏</span>
-            <span className="desktop-only">{m.ui.source}</span>
-            <span className="mobile-only">{m.ui.read}</span>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+            </svg>
+            <span>{m.ui.source}</span>
             <ArrowUpRight size={13} />
           </a>
-          {full && (
-            <a className="maker-credit" href={maker} target="_blank" rel="noreferrer">
-              <img src={makerImage} alt="" width="22" height="22" /> {m.ui.builtBy} @gofelixpy{' '}
-              <ArrowUpRight size={12} />
-            </a>
-          )}
+          <a className="maker-credit" href={maker} target="_blank" rel="noreferrer">
+            <img src={makerImage} alt="" width="22" height="22" />
+            <span>
+              {m.ui.builtBy} <strong>@gofelixpy</strong>
+            </span>
+            <ArrowUpRight size={12} />
+          </a>
         </div>
       </div>
     </footer>

@@ -69,6 +69,10 @@ export function updateWorkspace(update: (current: Workspace) => Workspace, resto
   }
 }
 
+export function getWorkspaceSnapshot() {
+  return snapshot
+}
+
 export function useWorkspace() {
-  return useSyncExternalStore(subscribe, () => snapshot)
+  return useSyncExternalStore(subscribe, getWorkspaceSnapshot)
 }
