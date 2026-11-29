@@ -5,6 +5,7 @@ test('new visitors stay blank and viewing the sample never replaces personal dat
   page,
 }) => {
   await page.goto('/')
+  await expect(page).toHaveTitle('ONE-DAY RESET — Fix Your Entire Life in One Day')
   await expect(page.locator('h1')).toHaveText('Fix your entire lifein one day.')
   expect(await page.evaluate(() => localStorage.length)).toBe(0)
   await page

@@ -13,7 +13,7 @@
 [![七种语言](https://img.shields.io/badge/languages-7-22252b?style=flat)](src/i18n/messages)
 [![Cloudflare Pages](https://img.shields.io/badge/Cloudflare-Pages-f38020?style=flat&logo=cloudflare&logoColor=white)](https://oneday-protocol.pages.dev)
 
-<img src="public/images/hero-engraving.png" alt="一个人站在同心涡旋边缘的黑白版画" width="920">
+<a href="https://x.com/thedankoe/status/2010751592346030461"><img src="https://pbs.twimg.com/media/G-efypCbQAEEi8a?format=jpg&amp;name=900x900" alt="Dan Koe 文章《How to fix your entire life in 1 day》的封面" width="900"></a>
 
 </div>
 
@@ -58,6 +58,6 @@ npm run test:e2e
 
 ## 来源与协议
 
-本站依据 Dan Koe 的文章改编练习，按 **fixlife** 设计稿实现。 [X 上的原文](https://x.com/thedankoe/status/2010751592346030461) · [作者通讯](https://letters.thedankoe.com/p/how-to-fix-your-entire-life-in-1)
+本应用的练习改编自 Dan Koe 的文章《How to fix your entire life in 1 day》。[X 上的原文](https://x.com/thedankoe/status/2010751592346030461) · [作者通讯](https://letters.thedankoe.com/p/how-to-fix-your-entire-life-in-1)
 
 应用代码采用 [MIT 协议](LICENSE)。图片、字体和图标见[素材归属](docs/credits.md)。
