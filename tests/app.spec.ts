@@ -9,8 +9,8 @@ test('new visitors stay blank and viewing the sample never replaces personal dat
   await expect(page.locator('h1')).toHaveText('Fix your entire lifein one day.')
   expect(await page.evaluate(() => localStorage.length)).toBe(0)
   await page
+    .getByRole('main')
     .getByRole('link', { name: /The Game|View Sample Sheet/ })
-    .last()
     .click()
   await expect(page.getByText('Sample session')).toBeVisible()
   await expect(page.getByText(/Keep my first two hours/)).toBeVisible()
@@ -100,6 +100,9 @@ test('invalid backups leave records intact and reset archives the complete sessi
 test('model controls respond and layouts fit the viewport', async ({ page }) => {
   await page.goto('/mind/motives')
   const card = page.getByRole('button', { name: /Procrastination/ })
+  await card.click()
+  await expect(card).toHaveAttribute('aria-expanded', 'false')
+  await expect(card.locator('.motive-goal')).toHaveCSS('filter', 'blur(3px)')
   await card.click()
   await expect(card).toHaveAttribute('aria-expanded', 'true')
   await page.goto('/mind/identity-loop')

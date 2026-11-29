@@ -1,3 +1,9 @@
+.top-header--hero + .home {
+  margin-block-start: calc(-1 * var(--header-height));
+}
+.top-header--hero + .home .hero {
+  padding-block-start: var(--header-height);
+}
 .hero {
   position: relative;
   display: flex;
@@ -8,23 +14,34 @@
   color: #fff;
   overflow: hidden;
 }
-.hero-art {
+.hero-art,
+.hero::after {
   position: absolute;
-  inset: 0;
+  inset-block: 0;
+  inset-inline: 0;
+  margin-inline: auto;
+  width: min(100%, var(--shell-width));
+}
+.hero-art {
   z-index: -2;
-  width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: center;
 }
 .hero::after {
   content: '';
-  position: absolute;
-  inset: 0;
   z-index: -1;
   background:
     linear-gradient(90deg, #0b0c0ef2 0%, #0b0c0ea8 39%, #0b0c0e14 70%),
     linear-gradient(#0b0c0e80, transparent 25%);
+}
+@media (width > 1440px) {
+  .hero::after {
+    background:
+      linear-gradient(to left, var(--ground-dark), transparent min(11%, (100vw - 1440px) / 2)),
+      linear-gradient(90deg, #0b0c0ef2 0%, #0b0c0ea8 39%, #0b0c0e14 70%),
+      linear-gradient(#0b0c0e80, transparent 25%);
+  }
 }
 .hero-content {
   flex: 1;

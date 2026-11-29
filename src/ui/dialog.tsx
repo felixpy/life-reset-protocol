@@ -8,12 +8,14 @@ export function Sheet({
   onClose,
   children,
   variant,
+  badge,
 }: {
   title: string
   closeLabel: string
   onClose: () => void
   children: ReactNode
   variant?: 'language' | 'notes'
+  badge?: string
 }) {
   const ref = useRef<HTMLDialogElement>(null)
 
@@ -24,6 +26,24 @@ export function Sheet({
       element?.close()
     }
   }, [])
+
+  useEffect(() => {
+    const element = ref.current
+    if (!element) return
+    const outside = (event: MouseEvent) => {
+      if (event.target !== element) return
+      const { top, right, bottom, left } = element.getBoundingClientRect()
+      if (
+        event.clientX < left ||
+        event.clientX > right ||
+        event.clientY < top ||
+        event.clientY > bottom
+      )
+        onClose()
+    }
+    element.addEventListener('click', outside)
+    return () => element.removeEventListener('click', outside)
+  }, [onClose])
 
   return createPortal(
     <dialog
@@ -38,7 +58,13 @@ export function Sheet({
       <div className="sheet-grip" />
       <header className="sheet-heading">
         <span className="meta">{title}</span>
-        <button className="icon-button" type="button" onClick={onClose} aria-label={closeLabel}>
+        {badge && <span className="meta sheet-badge desktop-only">{badge}</span>}
+        <button
+          className={`icon-button${badge ? ' mobile-only' : ''}`}
+          type="button"
+          onClick={onClose}
+          aria-label={closeLabel}
+        >
           <X size={16} />
         </button>
       </header>

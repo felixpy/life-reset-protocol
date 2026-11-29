@@ -15,8 +15,6 @@ export const en = {
     minute: '15 min',
     sampleSheet: 'View Sample Sheet',
     source: 'Read Original on X',
-    read: 'Read',
-    original: 'Original essay',
     builtBy: 'Built by',
     note: 'Field note · pause & notice',
     carry: 'Act II',

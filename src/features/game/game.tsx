@@ -5,6 +5,8 @@ import { localDay, progress, type Lever, type Rule, type Session } from '../../d
 import { exportPoster } from '../../domain/exports'
 import type { NoteId } from '../../domain/protocol'
 import type { Messages } from '../../i18n'
+import type { VisualCopy } from '../../i18n/messages/visuals'
+import { Radar, SprintProgress, YearProgress } from './instruments'
 import { LeverEditor, RuleEditor } from './editors'
 
 const cards = ['vision', 'antiVision', 'yearGoal', 'monthProject'] as const
@@ -12,6 +14,11 @@ const cards = ['vision', 'antiVision', 'yearGoal', 'monthProject'] as const
 export function Game({
   m,
   session,
+  labels,
+  locale,
+  editing,
+  setEditing,
+  printSheet,
   day,
   preview,
   note,
@@ -20,6 +27,11 @@ export function Game({
   rules,
 }: {
   m: Messages
+  labels: VisualCopy['game']
+  locale: string
+  editing: boolean
+  setEditing: (editing: boolean) => void
+  printSheet: () => void
   session: Session | null
   day: Date
   preview?: string
@@ -28,7 +40,6 @@ export function Game({
   toggle: (id: string) => void
   rules: (items: Rule[]) => void
 }) {
-  const [editing, setEditing] = useState(false)
   const [exporting, setExporting] = useState(false)
   const [exportFailed, setExportFailed] = useState(false)
   const canEdit = editing && !preview
@@ -49,7 +60,7 @@ export function Game({
     }
     window.addEventListener('keydown', keydown)
     return () => window.removeEventListener('keydown', keydown)
-  }, [])
+  }, [setEditing])
 
   async function poster() {
     setExportFailed(false)
@@ -74,10 +85,14 @@ export function Game({
               <span className="mobile-only">{m.game.mobileTitle}</span>
             </h1>
           </div>
+          <p className="game-enemy meta desktop-only">
+            <span className="signal-dot" /> {labels.enemy}:{' '}
+            <span>{session?.notes.enemy || m.ui.empty}</span>
+          </p>
           {!preview && (
             <button
               type="button"
-              className={`pill small no-print ${canEdit ? 'pill--signal' : ''}`}
+              className={`pill small no-print game-compact-tools ${canEdit ? 'pill--signal' : ''}`}
               aria-pressed={canEdit}
               onClick={() => setEditing(!editing)}
             >
@@ -93,17 +108,15 @@ export function Game({
             </Link>
           </div>
         )}
-        {session?.notes.enemy && (
-          <div className="game-enemy">
-            <p>{session.notes.enemy}</p>
-          </div>
-        )}
         <div className="game-cards">
           {cards.map((id, index) => (
             <section className={`dark-card game-card game-card--${id}`} key={id}>
-              <h2 className="meta">
-                {String(index + 1).padStart(2, '0')} · {m.game.cards[index]}
-              </h2>
+              <div className="game-card-header">
+                <h2 className="meta">
+                  {String(index + 1).padStart(2, '0')} · {m.game.cards[index]}
+                </h2>
+                {index < 2 && <span aria-hidden="true">0{index + 1}</span>}
+              </div>
               {canEdit ? (
                 <textarea
                   aria-label={m.game.cards[index]}
@@ -127,10 +140,18 @@ export function Game({
                     onChange={(event) => note('identityStatement', event.target.value)}
                   />
                 ) : (
-                  session?.notes.identityStatement && (
-                    <p className="identity-statement">{session.notes.identityStatement}</p>
-                  )
+                  <p className="identity-statement">
+                    “{session?.notes.identityStatement || m.ui.empty}”
+                  </p>
                 ))}
+              {id === 'antiVision' && <p className="anti-floor meta">{labels.floor}</p>}
+              {id === 'yearGoal' && <YearProgress labels={labels} date={day} />}
+              {id === 'monthProject' && (
+                <div className="sprint-line">
+                  <span className="meta">{labels.sprint}</span>
+                  <SprintProgress value={ratio} title={labels.sprint} />
+                </div>
+              )}
             </section>
           ))}
         </div>
@@ -172,7 +193,7 @@ export function Game({
           )}
         </section>
         <div className="game-actions no-print">
-          <button type="button" className="pill small" onClick={() => window.print()}>
+          <button type="button" className="pill small game-compact-tools" onClick={printSheet}>
             <Printer size={15} /> {m.ui.print}
           </button>
           <button
@@ -191,34 +212,7 @@ export function Game({
         )}
       </div>
       <aside className="game-aside">
-        <section className="dark-card radar">
-          <div className="section-line">
-            <h2 className="meta">{m.ui.radar}</h2>
-            <span className="eyebrow">{ratio}%</span>
-          </div>
-          <div className="radar-graphic" aria-hidden="true">
-            <svg viewBox="0 0 300 250" aria-hidden="true">
-              {[98, 76, 54].map((radius) => (
-                <circle key={radius} cx="150" cy="125" r={radius} className="radar-ring" />
-              ))}
-              <circle
-                cx="150"
-                cy="125"
-                r="98"
-                pathLength="100"
-                strokeDasharray={`${ratio} 100`}
-                className="radar-progress"
-              />
-              <circle cx="150" cy="125" r="34" className="radar-core" />
-              <text x="150" y="119" textAnchor="middle">
-                {m.ui.daily}
-              </text>
-              <text x="150" y="139" textAnchor="middle">
-                {todayProgress.completed.length}/{todayProgress.planned.length}
-              </text>
-            </svg>
-          </div>
-        </section>
+        <Radar labels={labels} title={m.ui.radar} ratio={ratio} />
         <section className="dark-card cadence">
           <div className="section-line">
             <h2 className="meta">{m.ui.cadence}</h2>
@@ -233,7 +227,7 @@ export function Game({
                   ))}
                 </div>
                 <time dateTime={date}>
-                  {new Intl.DateTimeFormat(document.documentElement.lang, {
+                  {new Intl.DateTimeFormat(locale, {
                     weekday: 'short',
                   }).format(new Date(`${date}T12:00:00`))}
                 </time>

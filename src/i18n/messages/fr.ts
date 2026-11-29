@@ -17,8 +17,6 @@ export const fr: Messages = {
     minute: '15 min',
     sampleSheet: 'Voir un exemple de fiche',
     source: 'Lire l’original sur X',
-    read: 'Lire',
-    original: 'Texte original',
     builtBy: 'Créé par',
     note: 'Note de terrain · faites une pause',
     carry: 'Acte II',

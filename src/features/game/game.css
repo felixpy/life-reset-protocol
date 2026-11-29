@@ -45,13 +45,24 @@
   color: var(--accent);
 }
 .game-enemy {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: min(32%, 245px);
   align-self: end;
   border: 1px solid #754136;
   border-radius: 5px;
   color: #ffae9e;
   background: #261816;
   padding: 5px 12px;
-  font-size: 12px;
+  font-size: 10px;
+}
+.game-enemy > span:last-child {
+  color: var(--ink-dark-secondary);
+}
+.game-enemy .signal-dot {
+  width: 6px;
+  height: 6px;
 }
 .game-cards {
   display: grid;
@@ -64,6 +75,42 @@
   flex-direction: column;
   gap: 9px;
   padding: 16px;
+}
+.game-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+}
+.game-card-header > span {
+  color: #ffffff2e;
+  font: 28px/1 var(--display);
+}
+.game-card--antiVision .game-card-header > span {
+  color: #f7755f6b;
+}
+.game-card--vision,
+.game-card--antiVision {
+  min-height: 158px;
+}
+.game-card--vision > p:not(.identity-statement),
+.game-card--antiVision > p:not(.anti-floor) {
+  color: var(--ink-dark-primary);
+  font: 400 14px/1.58 var(--body);
+}
+.game-card .anti-floor {
+  font: 600 9px/1.4 var(--mono);
+  letter-spacing: 0.08em;
+  color: var(--accent);
+}
+.anti-floor::before {
+  content: '';
+  display: inline-block;
+  width: 16px;
+  height: 2px;
+  margin-right: 7px;
+  vertical-align: middle;
+  background: currentColor;
 }
 .game-card .meta,
 .game-aside .meta,
@@ -83,7 +130,7 @@
   font: 24px/1.25 var(--display);
 }
 .game-card .identity-statement {
-  font: italic 13px/1.5 var(--body);
+  font: italic 19px/1.4 var(--display);
   color: var(--subtle);
 }
 .quests,
@@ -126,27 +173,147 @@
 .radar-graphic svg {
   width: min(100%, 330px);
 }
+
+.radar {
+  background: radial-gradient(circle at 50% 61%, #241613, #121418 70%);
+}
+.radar-graphic > svg {
+  width: min(100%, 340px);
+  display: block;
+}
+.radar-crosshair {
+  fill: none;
+  stroke: #ffffff14;
+}
 .radar-ring {
   fill: none;
-  stroke: #727785;
-  stroke-width: 0.7;
-  stroke-dasharray: 3 4;
+  stroke: #ffffff42;
+}
+.radar-ring--outer {
+  stroke: #ffffff30;
+  stroke-dasharray: 2 6;
+}
+.radar-ring--inner {
+  stroke: #ffffff65;
+  stroke-width: 1.2;
 }
 .radar-progress {
   fill: none;
-  stroke: #ef6e57;
-  stroke-width: 1.8;
-  transform-origin: 150px 125px;
-  transform: rotate(-90deg);
+  stroke: var(--signal);
+  stroke-width: 3.5;
+  stroke-linecap: round;
 }
 .radar-core {
-  fill: #ba3823;
-  stroke: #f98d78;
-  stroke-width: 1;
+  fill: var(--signal);
+  stroke: #ffffff50;
+}
+.radar-halo {
+  fill: #d9381e50;
+  opacity: 0.24;
 }
 .radar-graphic text {
+  fill: #d7d9dc;
+  font: 9px var(--mono);
+  text-transform: uppercase;
+}
+.radar-core-label {
+  height: 100%;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 600;
+}
+.radar-satellite {
   fill: #fff;
-  font: 10px var(--mono);
+}
+.radar-satellite--signal {
+  fill: var(--signal);
+}
+.radar-satellite circle:first-child {
+  opacity: 0.24;
+}
+.year-progress {
+  display: grid;
+  gap: 6px;
+  margin-top: auto;
+}
+.year-progress .meta {
+  font-size: 9px;
+}
+.year-progress progress {
+  appearance: none;
+  height: 6px;
+  width: 100%;
+  border: 0;
+  border-radius: 99px;
+  background: #24272e;
+  overflow: hidden;
+}
+.year-progress progress::-webkit-progress-bar {
+  background: #24272e;
+}
+.year-progress progress::-webkit-progress-value {
+  background: linear-gradient(to right, #a7acb5, #fff);
+  border-radius: 99px;
+}
+.year-progress progress::-moz-progress-bar {
+  background: linear-gradient(to right, #a7acb5, #fff);
+}
+.sprint-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 7px;
+  margin-top: auto;
+}
+.sprint-progress {
+  width: clamp(44px, 5vw, 72px);
+  flex: none;
+  aspect-ratio: 1;
+  position: relative;
+}
+.sprint-progress svg {
+  width: 100%;
+  display: block;
+  transform: rotate(-90deg);
+}
+.sprint-progress circle {
+  fill: none;
+  stroke-width: 6;
+}
+.sprint-track {
+  stroke: #33363c;
+}
+.sprint-fill {
+  stroke: var(--signal);
+  stroke-linecap: round;
+}
+.sprint-progress > span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  font: 600 13px var(--mono);
+}
+.sprint-progress small {
+  color: var(--signal-light);
+  font: 600 8px var(--mono);
+}
+@media (min-width: 768px) {
+  .game-card--monthProject {
+    --sprint-gauge: clamp(44px, 5vw, 72px);
+    position: relative;
+    padding-inline-end: calc(var(--sprint-gauge) + 32px);
+  }
+  .sprint-line .sprint-progress {
+    position: absolute;
+    inset-inline-end: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+  }
 }
 .cadence ol {
   display: grid;
@@ -232,6 +399,11 @@
   font-size: 13px;
   padding-block: 5px;
 }
+@media (min-width: 1280px) {
+  .game-compact-tools {
+    display: none;
+  }
+}
 @media (max-width: 1000px) {
   .game-layout {
     gap: 16px;
@@ -268,6 +440,29 @@
   }
   .game-card > p {
     font-size: 20px;
+  }
+  .game-card-header > span {
+    display: none;
+  }
+  .game-card .meta {
+    font-size: 9px;
+  }
+  .game-card--vision > p:not(.identity-statement),
+  .game-card--antiVision > p:not(.anti-floor) {
+    font-size: 13px;
+  }
+  .game-card .identity-statement {
+    font-size: 16px;
+  }
+  .year-progress .section-line {
+    align-items: start;
+    gap: 4px;
+  }
+  .year-progress .meta {
+    font-size: 8px;
+  }
+  .sprint-progress > span {
+    font-size: 10px;
   }
   .game-card--vision,
   .game-card--antiVision {

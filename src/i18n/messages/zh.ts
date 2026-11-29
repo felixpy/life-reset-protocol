@@ -17,8 +17,6 @@ export const zh: Messages = {
     minute: '15 分钟',
     sampleSheet: '查看示例面板',
     source: '在 X 上阅读原文',
-    read: '读原文',
-    original: '原文',
     builtBy: '开发者',
     note: '随手记 · 停一下，想一想',
     carry: '带入第二幕',

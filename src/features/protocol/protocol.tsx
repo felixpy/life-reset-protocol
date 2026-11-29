@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
+import { motion, useReducedMotion } from 'motion/react'
 import { ArrowLeft, ArrowRight, CalendarPlus, Circle, CircleCheck, Layers } from 'lucide-react'
-import { Link } from '../../app/navigation'
+import { Link, navigate } from '../../app/navigation'
 import {
   chapters,
   interrupts,
@@ -202,9 +203,10 @@ function Morning({ m, current, note, selectPrompt }: Props) {
           value={current?.notes[id] ?? ''}
           onChange={(event) => note(id, event.target.value)}
           onKeyDown={(event) => {
-            if (event.key === 'Enter' && (event.ctrlKey || event.metaKey) && next) {
+            if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
               event.preventDefault()
-              selectPrompt(next)
+              if (next) selectPrompt(next)
+              else navigate({ act: 'protocol', phase: 'daytime' })
             }
           }}
         />
@@ -249,7 +251,28 @@ function Morning({ m, current, note, selectPrompt }: Props) {
 }
 
 function Daytime({ m, current, note }: Props) {
+  const reduced = useReducedMotion()
+  const [showWalks, setShowWalks] = useState(false)
   const logged = interrupts.filter(({ id }) => current?.notes[id]?.trim()).length
+  const nextInterrupt = interrupts.find(({ id }) => !current?.notes[id]?.trim())?.id
+  const walkContent = (
+    <>
+      <p className="subtle">{m.ui.walkLead}</p>
+      {walks.map((id, index) => (
+        <label className="walk-card" key={id}>
+          <span className="meta">0{index + 1}</span>
+          <strong>{m.protocol.walkPrompts[index]}</strong>
+          <textarea
+            rows={2}
+            maxLength={12000}
+            value={current?.notes[id] ?? ''}
+            placeholder={m.ui.log}
+            onChange={(event) => note(id, event.target.value)}
+          />
+        </label>
+      ))}
+    </>
+  )
   return (
     <div className="protocol-grid">
       <article className="protocol-main">
@@ -268,10 +291,29 @@ function Daytime({ m, current, note }: Props) {
             </span>
           </div>
           <ol>
-            {interrupts.map(({ id, time }) => (
-              <li key={id} data-logged={Boolean(current?.notes[id]?.trim())}>
-                <span />
-                <time>{time}</time>
+            <li aria-hidden="true" className="timeline-track">
+              <motion.span
+                initial={false}
+                animate={{ width: `${(logged / interrupts.length) * 100}%` }}
+                transition={{ duration: reduced ? 0 : 0.45 }}
+              />
+            </li>
+            {interrupts.map(({ id, time }, index) => (
+              <li
+                key={id}
+                data-logged={Boolean(current?.notes[id]?.trim())}
+                data-next={id === nextInterrupt}
+              >
+                <button
+                  type="button"
+                  className="timeline-jump"
+                  aria-current={id === nextInterrupt ? 'step' : undefined}
+                  aria-label={`${time} · ${m.protocol.interrupts[index]}`}
+                  onClick={() => document.getElementById(`checkin-${id}`)?.focus()}
+                >
+                  <span aria-hidden="true" />
+                  <time>{time}</time>
+                </button>
               </li>
             ))}
           </ol>
@@ -287,6 +329,7 @@ function Daytime({ m, current, note }: Props) {
                 <span>
                   <strong>{m.protocol.interrupts[index]}</strong>
                   <textarea
+                    id={`checkin-${id}`}
                     rows={1}
                     placeholder={m.ui.log}
                     maxLength={12000}
@@ -298,6 +341,9 @@ function Daytime({ m, current, note }: Props) {
             )
           })}
         </div>
+        <button className="quiet-link mobile-only" type="button" onClick={() => setShowWalks(true)}>
+          <Layers size={14} /> {m.ui.walk}
+        </button>
         <div className="sequence-nav">
           <Link className="quiet-link" to={{ act: 'protocol', phase: 'morning' }}>
             <ArrowLeft size={14} />
@@ -309,23 +355,20 @@ function Daytime({ m, current, note }: Props) {
           </Link>
         </div>
       </article>
-      <aside className="protocol-rail walk-rail">
+      <aside className="protocol-rail walk-rail desktop-only">
         <h2 className="meta">{m.ui.walk}</h2>
-        <p className="subtle">{m.ui.walkLead}</p>
-        {walks.map((id, index) => (
-          <label className="walk-card" key={id}>
-            <span className="meta">0{index + 1}</span>
-            <strong>{m.protocol.walkPrompts[index]}</strong>
-            <textarea
-              rows={2}
-              maxLength={12000}
-              value={current?.notes[id] ?? ''}
-              placeholder={m.ui.log}
-              onChange={(event) => note(id, event.target.value)}
-            />
-          </label>
-        ))}
+        {walkContent}
       </aside>
+      {showWalks && (
+        <Sheet
+          title={m.ui.walk}
+          closeLabel={m.ui.close}
+          variant="notes"
+          onClose={() => setShowWalks(false)}
+        >
+          <div className="notes-sheet">{walkContent}</div>
+        </Sheet>
+      )}
     </div>
   )
 }

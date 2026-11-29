@@ -3,6 +3,7 @@ import { Link, type Route } from '../../app/navigation'
 import { chapters, type Chapter } from '../../domain/protocol'
 import type { Session } from '../../domain/session'
 import type { Messages } from '../../i18n'
+import type { VisualCopy } from '../../i18n/messages/visuals'
 import { Plate } from './plates'
 
 const roman = ['I', 'II', 'III', 'IV', 'V']
@@ -10,6 +11,7 @@ const roman = ['I', 'II', 'III', 'IV', 'V']
 export function Mind({
   chapter,
   m,
+  visual,
   current,
   note,
   select,
@@ -17,6 +19,7 @@ export function Mind({
 }: {
   chapter: Chapter
   m: Messages
+  visual: VisualCopy
   current: Session | null
   note: (chapter: Chapter, text: string) => void
   select: (stage: number) => void
@@ -37,6 +40,7 @@ export function Mind({
               key={id}
               to={{ act: 'mind', chapter: id }}
               aria-current={id === chapter ? 'page' : undefined}
+              aria-label={m.mind.chapters[position].tab}
             >
               <span className="meta">{roman[position]}.</span>
               <span>{m.mind.chapters[position].tab}</span>
@@ -75,17 +79,23 @@ export function Mind({
             <div className="sequence-nav">
               <Link to={previous} className="quiet-link">
                 <ArrowLeft size={14} />
-                {index ? m.ui.previous : m.ui.home}
+                {index ? `${roman[index - 1]}. ${m.mind.chapters[index - 1].tab}` : m.ui.home}
               </Link>
               <Link to={next} className="pill pill--ink">
-                {index < 4 ? m.ui.nextChapter : m.ui.start}
+                {index < 4 ? `${roman[index + 1]}. ${m.mind.chapters[index + 1].tab}` : m.ui.start}
                 <ArrowRight size={15} />
               </Link>
             </div>
           </div>
         </article>
         <div className={`mind-plate mind-plate--${chapter}`}>
-          <Plate chapter={chapter} m={m} stage={current?.egoStage ?? null} select={select} />
+          <Plate
+            chapter={chapter}
+            m={m}
+            visual={visual}
+            stage={current?.egoStage ?? null}
+            select={select}
+          />
         </div>
       </div>
     </main>
