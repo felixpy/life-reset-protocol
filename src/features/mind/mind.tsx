@@ -1,0 +1,93 @@
+import { ArrowLeft, ArrowRight } from 'lucide-react'
+import { Link, type Route } from '../../app/navigation'
+import { chapters, type Chapter } from '../../domain/protocol'
+import type { Session } from '../../domain/session'
+import type { Messages } from '../../i18n'
+import { Plate } from './plates'
+
+const roman = ['I', 'II', 'III', 'IV', 'V']
+
+export function Mind({
+  chapter,
+  m,
+  current,
+  note,
+  select,
+  resume,
+}: {
+  chapter: Chapter
+  m: Messages
+  current: Session | null
+  note: (chapter: Chapter, text: string) => void
+  select: (stage: number) => void
+  resume: Route
+}) {
+  const index = chapters.indexOf(chapter)
+  const copy = m.mind.chapters[index]
+  const previous: Route = index ? { act: 'mind', chapter: chapters[index - 1] } : { act: 'home' }
+  const next: Route =
+    index < chapters.length - 1 ? { act: 'mind', chapter: chapters[index + 1] } : resume
+
+  return (
+    <main id="content" tabIndex={-1}>
+      <div className="tabs-border">
+        <nav className="shell chapter-tabs" aria-label={m.ui.mind}>
+          {chapters.map((id, position) => (
+            <Link
+              key={id}
+              to={{ act: 'mind', chapter: id }}
+              aria-current={id === chapter ? 'page' : undefined}
+            >
+              <span className="meta">{roman[position]}.</span>
+              <span>{m.mind.chapters[position].tab}</span>
+            </Link>
+          ))}
+        </nav>
+      </div>
+      <div className="shell mind-grid" key={chapter}>
+        <article className="mind-article">
+          <div className="mind-intro">
+            <p className="eyebrow">
+              {roman[index]} / V · {copy.tag}
+            </p>
+            <h1>{copy.title}</h1>
+            <p className="mind-body">{copy.body}</p>
+            <blockquote>
+              {copy.insight}
+              <cite>Dan Koe · {roman[index]}</cite>
+            </blockquote>
+          </div>
+          <div className="mind-work">
+            <label className="meta" htmlFor="field-note">
+              {m.ui.note}
+            </label>
+            <p>{copy.question}</p>
+            <div className="field-note">
+              <input
+                id="field-note"
+                value={current?.notes[chapter] ?? ''}
+                placeholder={m.ui.write}
+                maxLength={12000}
+                onChange={(event) => note(chapter, event.target.value)}
+              />
+              <span className="meta">→ {m.ui.carry}</span>
+            </div>
+            <div className="sequence-nav">
+              <Link to={previous} className="quiet-link">
+                <ArrowLeft size={14} />
+                {index ? m.ui.previous : m.ui.home}
+              </Link>
+              <Link to={next} className="pill pill--ink">
+                {index < 4 ? m.ui.nextChapter : m.ui.start}
+                <ArrowRight size={15} />
+              </Link>
+            </div>
+          </div>
+        </article>
+        <div className={`mind-plate mind-plate--${chapter}`}>
+          <Plate chapter={chapter} m={m} stage={current?.egoStage ?? null} select={select} />
+        </div>
+      </div>
+    </main>
+  )
+}

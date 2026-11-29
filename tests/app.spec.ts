@@ -1,0 +1,123 @@
+import { readFile } from 'node:fs/promises'
+import { expect, test } from '@playwright/test'
+
+test('new visitors stay blank and viewing the sample never replaces personal data', async ({
+  page,
+}) => {
+  await page.goto('/')
+  await expect(page.locator('h1')).toHaveText('Fix your entire lifein one day.')
+  expect(await page.evaluate(() => localStorage.length)).toBe(0)
+  await page
+    .getByRole('link', { name: /The Game|View Sample Sheet/ })
+    .last()
+    .click()
+  await expect(page.getByText('Sample session')).toBeVisible()
+  await expect(page.getByText(/Keep my first two hours/)).toBeVisible()
+  expect(await page.evaluate(() => localStorage.length)).toBe(0)
+  await page.getByRole('link', { name: 'Open my sheet' }).click()
+  await expect(page.getByText('Add up to three actions for the day.')).toBeVisible()
+})
+
+test('reflection, synthesis, and daily progress survive reloads', async ({ page }) => {
+  await page.goto('/protocol/morning')
+  const answer = page.getByRole('textbox', { name: /quiet dissatisfaction/ })
+  await answer.fill('I want to make time for work I value.')
+  await page.getByRole('button', { name: 'Save & continue' }).click()
+  await page.reload()
+  await expect(page.locator('h1')).toContainText('Which three complaints')
+  await page.getByRole('button', { name: 'Previous' }).click()
+  await expect(answer).toHaveValue('I want to make time for work I value.')
+  await page.getByRole('link', { name: /Evening/ }).click()
+  await page
+    .getByRole('textbox', { name: /moving toward/ })
+    .fill('I give my own work an hour every morning.')
+  await page.getByRole('button', { name: 'Add time block' }).click()
+  await page
+    .getByRole('textbox', { name: 'Daily action 1' })
+    .fill('Write before checking messages.')
+  await page.getByRole('button', { name: 'Build my Life Game Sheet' }).click()
+  await expect(page.getByText('I give my own work an hour every morning.')).toBeVisible()
+  const action = page.getByRole('button', { name: 'Write before checking messages.' })
+  await action.click()
+  await expect(action).toHaveAttribute('aria-pressed', 'true')
+  await page.reload()
+  await expect(action).toHaveAttribute('aria-pressed', 'true')
+})
+
+test('the language sheet persists the choice and localizes chapter and prompt content', async ({
+  page,
+}) => {
+  await page.goto('/mind/identity-loop')
+  await page.getByRole('button', { name: 'Language' }).click()
+  const sheet = page.getByRole('dialog')
+  await expect(sheet.getByRole('button', { name: /简体中文/ })).toBeVisible()
+  await sheet.getByRole('button', { name: /简体中文/ }).click()
+  await expect(page.locator('html')).toHaveAttribute('lang', 'zh-Hans')
+  await expect(page.locator('h1')).toContainText('熟悉的身份')
+  await page.goto('/protocol/morning')
+  await expect(page.locator('h1')).toContainText('哪种挥之不去的不满')
+})
+
+test('calendar export contains six floating-time events and alarms', async ({ page }) => {
+  await page.goto('/protocol/daytime')
+  await page.getByRole('button', { name: 'Tomorrow' }).click()
+  const download = page.waitForEvent('download')
+  await page.getByRole('button', { name: /Export 6 reminders/ }).click()
+  const file = await download
+  expect(file.suggestedFilename()).toMatch(/^one-day-reset-\d{4}-\d{2}-\d{2}\.ics$/)
+  const calendar = await readFile((await file.path())!, 'utf8')
+  expect(calendar.match(/BEGIN:VEVENT/g)).toHaveLength(6)
+  expect(calendar.match(/BEGIN:VALARM/g)).toHaveLength(6)
+  expect(calendar).toMatch(/DTSTART:\d{8}T110000\r\n/)
+  expect(calendar.split('\r\n').every((line) => Buffer.byteLength(line) <= 75)).toBe(true)
+})
+
+test('invalid backups leave records intact and reset archives the complete session', async ({
+  page,
+}) => {
+  await page.goto('/protocol/morning')
+  await page.getByRole('textbox', { name: /quiet dissatisfaction/ }).fill('An archived note.')
+  await page.locator('input[type=file]').setInputFiles({
+    name: 'bad.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from('{"version":99}'),
+  })
+  await expect(page.getByRole('alert')).toHaveText(
+    'This file is not a supported One-Day Reset backup.',
+  )
+  await expect(page.getByRole('textbox', { name: /quiet dissatisfaction/ })).toHaveValue(
+    'An archived note.',
+  )
+  await page.getByRole('button', { name: 'Session & data' }).click()
+  page.once('dialog', (dialog) => void dialog.accept())
+  await page.getByRole('button', { name: 'Start a fresh session' }).click()
+  await expect(page.getByRole('textbox', { name: /quiet dissatisfaction/ })).toHaveValue('')
+  const raw = await page.evaluate(() => localStorage.getItem('one-day-reset.workspace'))
+  expect(JSON.parse(raw!).archives[0].notes.q1).toBe('An archived note.')
+})
+
+test('model controls respond and layouts fit the viewport', async ({ page }) => {
+  await page.goto('/mind/motives')
+  const card = page.getByRole('button', { name: /Procrastination/ })
+  await card.click()
+  await expect(card).toHaveAttribute('aria-expanded', 'true')
+  await page.goto('/mind/identity-loop')
+  await page.getByRole('button', { name: 'Break the loop' }).click()
+  await expect(page.getByRole('button', { name: 'Restore the loop' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+  for (const path of [
+    '/',
+    '/mind/ego-stages',
+    '/protocol/morning',
+    '/protocol/daytime',
+    '/protocol/evening',
+    '/game',
+  ]) {
+    await page.goto(path)
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+    ).toBe(true)
+  }
+})

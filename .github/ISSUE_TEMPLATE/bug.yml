@@ -1,0 +1,21 @@
+name: Bug report
+description: Report a reproducible problem
+title: '[Bug] '
+body:
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Use sample data. Keep personal reflections and backups private.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and observed behavior
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser, device, and app language

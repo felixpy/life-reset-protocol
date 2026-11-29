@@ -1,0 +1,4 @@
+{
+  "*.{js,mjs,ts,tsx}": ["oxfmt", "oxlint"],
+  "*.{css,html,md,json,yml,yaml}": "oxfmt"
+}

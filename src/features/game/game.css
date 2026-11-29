@@ -1,0 +1,354 @@
+.game-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2.1fr) minmax(0, 1fr);
+  padding-block: 34px;
+  gap: 28px;
+}
+.game-main,
+.game-aside {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+.game-aside {
+  padding-left: 26px;
+  border-left: 1px solid var(--rule);
+}
+.game-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 12px;
+}
+.game-heading .eyebrow {
+  margin-bottom: 2px;
+}
+.game-heading h1 {
+  font-size: clamp(36px, 3.6vw, 54px);
+}
+.game-heading .pill {
+  flex: 0 0 auto;
+}
+.preview-note {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--muted);
+  gap: 8px;
+  font-size: 12px;
+}
+.preview-note a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--accent);
+}
+.game-enemy {
+  align-self: end;
+  border: 1px solid #754136;
+  border-radius: 5px;
+  color: #ffae9e;
+  background: #261816;
+  padding: 5px 12px;
+  font-size: 12px;
+}
+.game-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.game-card {
+  min-height: 146px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 16px;
+}
+.game-card .meta,
+.game-aside .meta,
+.quests .meta {
+  color: var(--muted);
+}
+.game-card--antiVision {
+  background: radial-gradient(ellipse at right top, #2b1918, #181417);
+  border-color: #663628;
+}
+.game-card--antiVision .meta,
+.game-card--monthProject .meta {
+  color: var(--accent);
+}
+.game-card > p {
+  white-space: pre-wrap;
+  font: 24px/1.25 var(--display);
+}
+.game-card .identity-statement {
+  font: italic 13px/1.5 var(--body);
+  color: var(--subtle);
+}
+.quests,
+.cadence,
+.radar,
+.game-rules {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+}
+.quests ul {
+  display: grid;
+  gap: 8px;
+}
+.quest-line {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  border: 1px solid #292e38;
+  border-radius: 6px;
+  text-align: left;
+  padding: 9px 12px;
+  color: #eef0f3;
+  background: #1a1d24;
+}
+.quest-line[aria-pressed='true'] svg,
+.quest-line:hover:not(:disabled) svg {
+  color: var(--accent);
+}
+.quest-line > span:last-child {
+  white-space: pre-wrap;
+}
+.radar-graphic {
+  display: grid;
+  place-items: center;
+}
+.radar-graphic svg {
+  width: min(100%, 330px);
+}
+.radar-ring {
+  fill: none;
+  stroke: #727785;
+  stroke-width: 0.7;
+  stroke-dasharray: 3 4;
+}
+.radar-progress {
+  fill: none;
+  stroke: #ef6e57;
+  stroke-width: 1.8;
+  transform-origin: 150px 125px;
+  transform: rotate(-90deg);
+}
+.radar-core {
+  fill: #ba3823;
+  stroke: #f98d78;
+  stroke-width: 1;
+}
+.radar-graphic text {
+  fill: #fff;
+  font: 10px var(--mono);
+}
+.cadence ol {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 3px;
+}
+.cadence li {
+  min-width: 0;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+}
+.cadence li > div {
+  display: flex;
+  gap: 3px;
+}
+.cadence li span {
+  width: 7px;
+  height: 8px;
+  border-radius: 1px;
+  background: #454a54;
+}
+.cadence li span[data-done='true'] {
+  background: #f2f3f4;
+}
+.cadence li span[data-done='true'][data-today='true'] {
+  background: var(--signal);
+}
+.cadence li time {
+  font: 9px var(--mono);
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.cadence .section-line strong {
+  font: 32px/1 var(--display);
+}
+.game-rules ol {
+  display: grid;
+  gap: 9px;
+}
+.game-rules li {
+  display: flex;
+  gap: 10px;
+  padding-block: 9px;
+  border-top: 1px solid var(--rule);
+  font-size: 13px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.game-actions,
+.collection {
+  display: flex;
+  gap: 9px;
+}
+.collection {
+  flex-direction: column;
+}
+.lever-editor,
+.rule-editor {
+  display: grid;
+  align-items: start;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 8px;
+}
+.rule-editor {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.lever-times {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.lever-times input {
+  max-width: 112px;
+  border: 1px solid #ffffff29;
+  border-radius: 4px;
+  background: transparent;
+  font-size: 12px;
+  padding: 4px;
+}
+.lever-editor textarea,
+.rule-editor textarea {
+  font-size: 13px;
+  padding-block: 5px;
+}
+@media (max-width: 1000px) {
+  .game-layout {
+    gap: 16px;
+  }
+  .game-aside {
+    padding-left: 15px;
+  }
+  .lever-editor {
+    grid-template-columns: 1fr auto;
+  }
+  .lever-times {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 767px) {
+  .game-layout {
+    display: flex;
+    flex-direction: column;
+    padding-block: 20px 26px;
+  }
+  .game-heading {
+    align-items: center;
+  }
+  .game-heading h1 {
+    font-size: 38px;
+  }
+  .game-aside {
+    border-left: 0;
+    padding: 0;
+  }
+  .game-card {
+    min-height: 81px;
+    padding: 11px;
+  }
+  .game-card > p {
+    font-size: 20px;
+  }
+  .game-card--vision,
+  .game-card--antiVision {
+    grid-column: 1 / -1;
+  }
+  .game-cards {
+    gap: 8px;
+  }
+  .game-rules {
+    order: -1;
+  }
+  .radar {
+    display: none;
+  }
+  .quest-line {
+    min-height: 42px;
+    gap: 7px;
+    font-size: 12px;
+  }
+  .quests,
+  .cadence,
+  .game-rules {
+    padding: 11px;
+  }
+}
+@media print {
+  @page {
+    margin: 13mm;
+  }
+  .no-print,
+  .notice,
+  dialog {
+    display: none !important;
+  }
+  .app {
+    background: #fff !important;
+    min-height: 0;
+    padding: 0;
+  }
+  .game-layout {
+    display: block;
+    padding: 0;
+  }
+  .game-main,
+  .game-aside {
+    gap: 10px;
+  }
+  .game-aside {
+    display: block;
+    margin-top: 10px;
+    padding: 0;
+    border: 0;
+  }
+  .radar,
+  .cadence {
+    display: none !important;
+  }
+  .game-layout,
+  .dark-card,
+  .quest-line,
+  .game-layout .meta,
+  .game-layout .subtle,
+  .game-layout .eyebrow,
+  .game-enemy {
+    background: #fff !important;
+    color: #000 !important;
+    border-color: #8a8a8a;
+  }
+  .game-card,
+  .game-rules,
+  .quest-line {
+    break-inside: avoid;
+  }
+  .game-card {
+    min-height: 0;
+  }
+  .game-card--vision,
+  .game-card--antiVision {
+    grid-column: auto;
+  }
+  .game-rules {
+    margin-top: 10px;
+  }
+}
