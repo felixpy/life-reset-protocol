@@ -19,7 +19,10 @@
   display: flex;
   align-items: end;
   justify-content: space-between;
-  gap: 12px;
+  gap: 16px;
+}
+.game-heading > div:first-child {
+  min-width: 0;
 }
 .game-heading .eyebrow {
   margin-bottom: 2px;
@@ -47,17 +50,27 @@
 .game-enemy {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  max-width: min(32%, 245px);
+  flex: 0 0 auto;
+  gap: 6px;
+  max-width: min(40%, 300px);
   align-self: end;
   border: 1px solid #754136;
   border-radius: 5px;
   color: #ffae9e;
   background: #261816;
-  padding: 5px 12px;
+  padding: 5px 11px;
   font-size: 10px;
+  white-space: nowrap;
 }
-.game-enemy > span:last-child {
+.game-enemy-label {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+.game-enemy-value {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   color: var(--ink-dark-secondary);
 }
 .game-enemy .signal-dot {
@@ -242,24 +255,22 @@
 .year-progress .meta {
   font-size: 9px;
 }
-.year-progress progress {
-  appearance: none;
+.year-progress-bar {
+  width: 100%;
+}
+.year-progress-track {
+  position: relative;
   height: 6px;
   width: 100%;
-  border: 0;
   border-radius: 99px;
   background: #24272e;
   overflow: hidden;
 }
-.year-progress progress::-webkit-progress-bar {
-  background: #24272e;
-}
-.year-progress progress::-webkit-progress-value {
+.year-progress-indicator {
+  height: 100%;
   background: linear-gradient(to right, #a7acb5, #fff);
   border-radius: 99px;
-}
-.year-progress progress::-moz-progress-bar {
-  background: linear-gradient(to right, #a7acb5, #fff);
+  transition: width 0.35s ease;
 }
 .sprint-line {
   display: flex;
@@ -363,41 +374,9 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
-.game-actions,
-.collection {
+.game-actions {
   display: flex;
   gap: 9px;
-}
-.collection {
-  flex-direction: column;
-}
-.lever-editor,
-.rule-editor {
-  display: grid;
-  align-items: start;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  gap: 8px;
-}
-.rule-editor {
-  grid-template-columns: minmax(0, 1fr) auto;
-}
-.lever-times {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-.lever-times input {
-  max-width: 112px;
-  border: 1px solid #ffffff29;
-  border-radius: 4px;
-  background: transparent;
-  font-size: 12px;
-  padding: 4px;
-}
-.lever-editor textarea,
-.rule-editor textarea {
-  font-size: 13px;
-  padding-block: 5px;
 }
 @media (min-width: 1280px) {
   .game-compact-tools {
@@ -410,12 +389,6 @@
   }
   .game-aside {
     padding-left: 15px;
-  }
-  .lever-editor {
-    grid-template-columns: 1fr auto;
-  }
-  .lever-times {
-    grid-column: 1 / -1;
   }
 }
 @media (max-width: 767px) {
@@ -494,7 +467,10 @@
   }
   .no-print,
   .notice,
-  dialog {
+  .sheet,
+  .sheet-backdrop,
+  .confirm-dialog,
+  .confirm-backdrop {
     display: none !important;
   }
   .app {

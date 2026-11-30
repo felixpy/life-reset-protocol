@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { motion, useReducedMotion } from 'motion/react'
+import { MotionConfig, motion, useReducedMotion } from 'motion/react'
 import { ArrowLeft, ArrowRight, CalendarPlus, Circle, CircleCheck, Layers } from 'lucide-react'
 import { Link, navigate } from '../../app/navigation'
 import {
@@ -14,10 +14,10 @@ import {
   type PromptId,
 } from '../../domain/protocol'
 import type { Lever, Session } from '../../domain/session'
-import { exportCalendar } from '../../domain/exports'
 import type { Messages } from '../../i18n'
 import { LeverEditor } from '../game/editors'
 import { Sheet } from '../../ui/dialog'
+import './protocol.css'
 
 type Props = {
   phase: Phase
@@ -58,7 +58,11 @@ function CalendarExport({ m, times = false }: { m: Messages; times?: boolean }) 
       <button
         type="button"
         className="pill pill--ink small"
-        onClick={() => exportCalendar(m.protocol.interrupts, offset)}
+        onClick={() =>
+          void import('../../domain/exports').then(({ exportCalendar }) =>
+            exportCalendar(m.protocol.interrupts, offset),
+          )
+        }
       >
         <CalendarPlus size={16} />
         {m.ui.reminders}
@@ -194,32 +198,43 @@ function Morning({ m, current, note, selectPrompt }: Props) {
           </button>
           {example === id && <blockquote>{sample}</blockquote>}
         </div>
-        <textarea
-          key={id}
-          className="work-text"
-          aria-labelledby="writing-prompt"
-          maxLength={12000}
-          placeholder={m.ui.write}
-          value={current?.notes[id] ?? ''}
-          onChange={(event) => note(id, event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
-              event.preventDefault()
-              if (next) selectPrompt(next)
-              else navigate({ act: 'protocol', phase: 'daytime' })
-            }
-          }}
-        />
+        <div className="work-field">
+          <textarea
+            key={id}
+            className="work-text"
+            aria-labelledby="writing-prompt"
+            maxLength={12000}
+            placeholder={m.ui.write}
+            value={current?.notes[id] ?? ''}
+            onChange={(event) => note(id, event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
+                event.preventDefault()
+                if (next) selectPrompt(next)
+                else navigate({ act: 'protocol', phase: 'daytime' })
+              }
+            }}
+          />
+        </div>
         <div className="sequence-nav">
           {previous ? (
-            <button className="quiet-link" type="button" onClick={() => selectPrompt(previous)}>
+            <button
+              className="quiet-link"
+              type="button"
+              title={m.ui.previous}
+              onClick={() => selectPrompt(previous)}
+            >
               <ArrowLeft size={14} />
-              {m.ui.previous}
+              <span className="sequence-label">{m.ui.previous}</span>
             </button>
           ) : (
-            <Link className="quiet-link" to={{ act: 'mind', chapter: 'feedback' }}>
+            <Link
+              className="quiet-link"
+              to={{ act: 'mind', chapter: 'feedback' }}
+              title={m.ui.mind}
+            >
               <ArrowLeft size={14} />
-              {m.ui.mind}
+              <span className="sequence-label">{m.ui.mind}</span>
             </Link>
           )}
           {next ? (
@@ -345,9 +360,13 @@ function Daytime({ m, current, note }: Props) {
           <Layers size={14} /> {m.ui.walk}
         </button>
         <div className="sequence-nav">
-          <Link className="quiet-link" to={{ act: 'protocol', phase: 'morning' }}>
+          <Link
+            className="quiet-link"
+            to={{ act: 'protocol', phase: 'morning' }}
+            title={m.protocol.short[0]}
+          >
             <ArrowLeft size={14} />
-            {m.protocol.short[0]}
+            <span className="sequence-label">{m.protocol.short[0]}</span>
           </Link>
           <Link className="pill pill--ink" to={{ act: 'protocol', phase: 'evening' }}>
             {m.protocol.phases[2]}
@@ -408,9 +427,13 @@ function Evening({ m, current, note, compile, updateLevers }: Props) {
           <LeverEditor m={m} items={current?.levers ?? []} onChange={updateLevers} />
         </section>
         <div className="sequence-nav">
-          <Link className="quiet-link" to={{ act: 'protocol', phase: 'daytime' }}>
+          <Link
+            className="quiet-link"
+            to={{ act: 'protocol', phase: 'daytime' }}
+            title={m.protocol.short[1]}
+          >
             <ArrowLeft size={14} />
-            {m.protocol.short[1]}
+            <span className="sequence-label">{m.protocol.short[1]}</span>
           </Link>
           <button className="pill pill--signal" type="button" onClick={compile}>
             {m.ui.compile}
@@ -439,23 +462,25 @@ export function Protocol(props: Props) {
   }
   const View = views[phase]
   return (
-    <main id="content" tabIndex={-1} className="protocol">
-      <div className="tabs-border">
-        <nav className="shell phase-tabs" aria-label={m.ui.protocol}>
-          {phases.map((id, index) => (
-            <Link
-              key={id}
-              to={{ act: 'protocol', phase: id }}
-              aria-current={id === phase ? 'page' : undefined}
-            >
-              <span className="meta">0{index + 1}</span>
-              <span className="desktop-only">{m.protocol.phases[index]}</span>
-              <span className="mobile-only">{m.protocol.short[index]}</span>
-            </Link>
-          ))}
-        </nav>
-      </div>
-      <View key={phase} {...props} />
-    </main>
+    <MotionConfig reducedMotion="user">
+      <main id="content" tabIndex={-1} className="protocol">
+        <div className="tabs-border">
+          <nav className="shell phase-tabs" aria-label={m.ui.protocol}>
+            {phases.map((id, index) => (
+              <Link
+                key={id}
+                to={{ act: 'protocol', phase: id }}
+                aria-current={id === phase ? 'page' : undefined}
+              >
+                <span className="meta">0{index + 1}</span>
+                <span className="desktop-only">{m.protocol.phases[index]}</span>
+                <span className="mobile-only">{m.protocol.short[index]}</span>
+              </Link>
+            ))}
+          </nav>
+        </div>
+        <View key={phase} {...props} />
+      </main>
+    </MotionConfig>
   )
 }

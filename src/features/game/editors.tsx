@@ -1,6 +1,8 @@
+import { TimeInput } from '@ui-sdk/react/time-input'
 import { Plus, Trash2 } from 'lucide-react'
 import type { Lever, Rule } from '../../domain/session'
 import type { Messages } from '../../i18n'
+import './editors.css'
 
 export function LeverEditor({
   items,
@@ -19,28 +21,34 @@ export function LeverEditor({
       {items.map((item, index) => (
         <div className="lever-editor" key={item.id}>
           <div className="lever-times">
-            <input
-              type="time"
+            <TimeInput
+              className="time-input"
               aria-label={`${m.ui.startTime} ${index + 1}`}
-              value={item.start}
-              onChange={(event) => update(item.id, { start: event.target.value })}
+              hourCycle={24}
+              granularity="minute"
+              value={item.start || null}
+              onValueChange={(next) => update(item.id, { start: next ?? '' })}
             />
             <span aria-hidden="true">–</span>
-            <input
-              type="time"
+            <TimeInput
+              className="time-input"
               aria-label={`${m.ui.endTime} ${index + 1}`}
-              value={item.end}
-              onChange={(event) => update(item.id, { end: event.target.value })}
+              hourCycle={24}
+              granularity="minute"
+              value={item.end || null}
+              onValueChange={(next) => update(item.id, { end: next ?? '' })}
             />
           </div>
-          <textarea
-            rows={1}
-            aria-label={`${m.ui.lever} ${index + 1}`}
-            value={item.action}
-            maxLength={12000}
-            placeholder={m.ui.lever}
-            onChange={(event) => update(item.id, { action: event.target.value })}
-          />
+          <div className="editor-field">
+            <textarea
+              rows={1}
+              aria-label={`${m.ui.lever} ${index + 1}`}
+              value={item.action}
+              maxLength={12000}
+              placeholder={m.ui.lever}
+              onChange={(event) => update(item.id, { action: event.target.value })}
+            />
+          </div>
           <button
             type="button"
             className="icon-button"
@@ -79,20 +87,22 @@ export function RuleEditor({
     <div className="collection">
       {items.map((rule, index) => (
         <div className="rule-editor" key={rule.id}>
-          <textarea
-            rows={1}
-            aria-label={`${m.ui.rule} ${index + 1}`}
-            placeholder={m.ui.placeholderRule}
-            value={rule.text}
-            maxLength={12000}
-            onChange={(event) =>
-              onChange(
-                items.map((item) =>
-                  item.id === rule.id ? { ...item, text: event.target.value } : item,
-                ),
-              )
-            }
-          />
+          <div className="editor-field">
+            <textarea
+              rows={1}
+              aria-label={`${m.ui.rule} ${index + 1}`}
+              placeholder={m.ui.placeholderRule}
+              value={rule.text}
+              maxLength={12000}
+              onChange={(event) =>
+                onChange(
+                  items.map((item) =>
+                    item.id === rule.id ? { ...item, text: event.target.value } : item,
+                  ),
+                )
+              }
+            />
+          </div>
           <button
             type="button"
             className="icon-button"

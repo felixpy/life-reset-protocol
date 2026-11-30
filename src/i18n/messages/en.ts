@@ -6,6 +6,8 @@ export const en = {
     game: 'Game',
     language: 'Language',
     close: 'Close',
+    cancel: 'Cancel',
+    confirm: 'Confirm',
     navigation: 'Main navigation',
     data: 'Session & data',
     local: 'Saved locally',

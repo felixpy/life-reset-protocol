@@ -1,8 +1,23 @@
-import { useEffect, useRef, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
+import {
+  Dialog,
+  DialogBackdrop,
+  DialogClose,
+  DialogContent,
+  DialogTitle,
+} from '@ui-sdk/react/dialog'
+import {
+  AlertDialog,
+  AlertDialogBackdrop,
+  AlertDialogClose,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogTitle,
+} from '@ui-sdk/react/alert-dialog'
 import { X } from 'lucide-react'
-import { createPortal } from 'react-dom'
 
 export function Sheet({
+  open = true,
   title,
   closeLabel,
   onClose,
@@ -10,6 +25,7 @@ export function Sheet({
   variant,
   badge,
 }: {
+  open?: boolean
   title: string
   closeLabel: string
   onClose: () => void
@@ -17,59 +33,76 @@ export function Sheet({
   variant?: 'language' | 'notes'
   badge?: string
 }) {
-  const ref = useRef<HTMLDialogElement>(null)
-
-  useEffect(() => {
-    const element = ref.current
-    element?.showModal()
-    return () => {
-      element?.close()
-    }
-  }, [])
-
-  useEffect(() => {
-    const element = ref.current
-    if (!element) return
-    const outside = (event: MouseEvent) => {
-      if (event.target !== element) return
-      const { top, right, bottom, left } = element.getBoundingClientRect()
-      if (
-        event.clientX < left ||
-        event.clientX > right ||
-        event.clientY < top ||
-        event.clientY > bottom
-      )
-        onClose()
-    }
-    element.addEventListener('click', outside)
-    return () => element.removeEventListener('click', outside)
-  }, [onClose])
-
-  return createPortal(
-    <dialog
-      ref={ref}
-      className={`sheet sheet--${variant ?? 'data'}`}
-      aria-label={title}
-      onCancel={(event) => {
-        event.preventDefault()
-        onClose()
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) onClose()
       }}
     >
-      <div className="sheet-grip" />
-      <header className="sheet-heading">
-        <span className="meta">{title}</span>
-        {badge && <span className="meta sheet-badge desktop-only">{badge}</span>}
-        <button
-          className={`icon-button${badge ? ' mobile-only' : ''}`}
-          type="button"
-          onClick={onClose}
-          aria-label={closeLabel}
-        >
-          <X size={16} />
-        </button>
-      </header>
-      {children}
-    </dialog>,
-    document.body,
+      <DialogBackdrop className={`sheet-backdrop sheet-backdrop--${variant ?? 'data'}`} />
+      <DialogContent className={`sheet sheet--${variant ?? 'data'}`}>
+        <div className="sheet-grip" />
+        <header className="sheet-heading">
+          <DialogTitle className="meta">{title}</DialogTitle>
+          {badge && <span className="meta sheet-badge desktop-only">{badge}</span>}
+          <DialogClose
+            className={`icon-button${badge ? ' mobile-only' : ''}`}
+            aria-label={closeLabel}
+          >
+            <X size={16} />
+          </DialogClose>
+        </header>
+        {children}
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+export function ConfirmDialog({
+  open,
+  title,
+  description,
+  cancelLabel,
+  confirmLabel,
+  destructive = false,
+  onConfirm,
+  onCancel,
+}: {
+  open: boolean
+  title: string
+  description: string
+  cancelLabel: string
+  confirmLabel: string
+  destructive?: boolean
+  onConfirm: () => void
+  onCancel: () => void
+}) {
+  return (
+    <AlertDialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) onCancel()
+      }}
+    >
+      <AlertDialogBackdrop className="confirm-backdrop" />
+      <AlertDialogContent className="confirm-dialog">
+        <AlertDialogTitle className="confirm-title">{title}</AlertDialogTitle>
+        <AlertDialogDescription className="confirm-description">
+          {description}
+        </AlertDialogDescription>
+        <div className="confirm-actions">
+          <AlertDialogClose className="pill pill--outline small confirm-cancel">
+            {cancelLabel}
+          </AlertDialogClose>
+          <AlertDialogClose
+            className={`pill small ${destructive ? 'pill--signal' : ''}`}
+            action={onConfirm}
+          >
+            {confirmLabel}
+          </AlertDialogClose>
+        </div>
+      </AlertDialogContent>
+    </AlertDialog>
   )
 }

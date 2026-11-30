@@ -96,14 +96,20 @@
   max-width: 65ch;
   font-size: 14px;
 }
+.work-field {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--surface) 45%, var(--ground-light));
+}
 .work-text {
   flex: 1;
   min-height: 390px;
-  padding: 20px 0;
+  padding: 18px 20px;
   border: 0;
-  border-top: 1px solid var(--rule);
-  border-radius: 0;
-  outline-offset: 0;
+  border-radius: inherit;
   background: transparent;
   font-size: 17px;
   line-height: 1.7;
@@ -263,18 +269,24 @@
 }
 .checkins {
   display: grid;
+  gap: 4px;
 }
 .checkin {
   display: grid;
   grid-template-columns: auto 52px minmax(0, 1fr);
   align-items: start;
   gap: 14px;
-  padding: 15px 4px;
+  padding: 14px 12px;
   cursor: text;
-  border-bottom: 1px solid var(--rule);
+  border: 1px solid transparent;
+  border-bottom-color: var(--rule);
+  border-radius: 8px;
 }
 .checkin:last-child {
-  border-bottom: 0;
+  border-bottom-color: transparent;
+}
+.checkin:focus-within {
+  background: color-mix(in srgb, var(--surface) 55%, var(--ground-light));
 }
 .checkin > svg,
 .checkin > time {
@@ -305,10 +317,19 @@
   gap: 12px;
 }
 .walk-card {
-  border-top: 1px solid var(--rule);
-  padding-top: 10px;
+  border: 1px solid transparent;
+  border-top-color: var(--rule);
+  border-radius: 8px;
+  padding: 10px 10px 8px;
+  margin-inline: -10px;
   display: grid;
   gap: 4px;
+}
+.walk-card:focus-within {
+  background: color-mix(in srgb, var(--ground-light) 70%, transparent);
+}
+.sheet .walk-card:focus-within {
+  background: #ffffff08;
 }
 .walk-card strong {
   font: 22px/1.14 var(--display);
@@ -319,24 +340,27 @@
   padding: 14px 16px;
   background: #16191f;
   border: 1px solid var(--rule);
-  border-radius: 7px;
+  border-radius: 9px;
+}
+.synthesis-field:focus-within {
+  background: #1a1e26;
 }
 .synthesis-field > .meta {
   color: var(--accent);
 }
-.synthesis-field textarea,
-.collection textarea,
-.game-card textarea {
+.synthesis-field textarea {
   min-width: 0;
   border: 0;
-  padding: 3px 0;
-  border-bottom: 1px dashed #ffffff35;
+  padding: 4px 0 6px;
+  border-bottom: 1px dashed #ffffff30;
   background: transparent;
   color: inherit;
+  transition: border-color 0.25s ease;
 }
-.synthesis-field textarea::placeholder,
-.game-card textarea::placeholder,
-.collection textarea::placeholder {
+.synthesis-field textarea:focus {
+  border-bottom-color: color-mix(in srgb, var(--signal-light) 65%, transparent);
+}
+.synthesis-field textarea::placeholder {
   color: #a4aab4;
 }
 .synthesis-inline {

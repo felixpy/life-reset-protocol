@@ -8,6 +8,8 @@ export const zh: Messages = {
     game: '游戏',
     language: '语言',
     close: '关闭',
+    cancel: '取消',
+    confirm: '确认',
     navigation: '主导航',
     data: '会话与数据',
     local: '已保存到本机',
