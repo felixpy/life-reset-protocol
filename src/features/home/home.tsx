@@ -1,7 +1,7 @@
 import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import { Link, type Route } from '../../app/navigation'
 import type { Messages } from '../../i18n'
-import { heroImage } from '../../ui/paths'
+import { heroImage, heroImageAvifSrcSet, heroImageWebpSrcSet } from '../../ui/paths'
 
 export function Home({ m, resume, answered }: { m: Messages; resume: Route; answered: number }) {
   const firstChapter: Route = { act: 'mind', chapter: 'identity' }
@@ -10,7 +10,27 @@ export function Home({ m, resume, answered }: { m: Messages; resume: Route; answ
   return (
     <main id="content" tabIndex={-1} className="home">
       <section className="hero">
-        <img className="hero-art" src={heroImage} alt="" fetchPriority="high" />
+        <picture className="hero-picture">
+          <source
+            type="image/avif"
+            srcSet={heroImageAvifSrcSet}
+            sizes="(max-width: 767px) 100vw, min(100vw, 1440px)"
+          />
+          <source
+            type="image/webp"
+            srcSet={heroImageWebpSrcSet}
+            sizes="(max-width: 767px) 100vw, min(100vw, 1440px)"
+          />
+          <img
+            className="hero-art"
+            src={heroImage}
+            alt="Classical engraving artwork framing the One-Day Reset protocol"
+            width={1408}
+            height={768}
+            decoding="async"
+            fetchPriority="high"
+          />
+        </picture>
         <div className="shell hero-content">
           <h1>
             {m.home.title.map((line) => (

@@ -8,6 +8,8 @@ export const ja: Messages = {
     game: 'ゲーム',
     language: '言語',
     close: '閉じる',
+    cancel: 'キャンセル',
+    confirm: '確認',
     navigation: 'メインナビゲーション',
     data: 'セッションとデータ',
     local: 'この端末に保存済み',

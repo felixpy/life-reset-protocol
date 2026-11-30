@@ -82,37 +82,51 @@ test('wide artwork and the language panel stay within the shared layout', async 
   expect(await button.boundingBox()).toEqual(before)
 })
 
-test('switching to Chinese waits for display fonts before changing locale', async ({ page }) => {
+test('switching to Chinese updates immediately while display fonts stream smoothly', async ({
+  page,
+}) => {
   let releaseFonts!: () => void
   const waitForFonts = new Promise<void>((resolve) => {
     releaseFonts = resolve
   })
-  await page.route(/noto-(?:serif|sans)-sc[^?]*\.woff2(?:\?|$)/, async (route) => {
+  await page.route(/noto-serif-sc[^?]*\.woff2(?:\?|$)/, async (route) => {
     await waitForFonts
     await route.continue()
   })
   await page.goto('/')
+  const langButton = page.locator('.language-button')
   await page.getByRole('button', { name: 'Language', exact: true }).click()
   const sheet = page.getByRole('dialog')
   try {
-    const fontRequested = page.waitForRequest(/noto-(?:serif|sans)-sc[^?]*\.woff2(?:\?|$)/)
+    const fontRequested = page.waitForRequest(/noto-serif-sc[^?]*\.woff2(?:\?|$)/)
     await sheet.getByRole('button', { name: /简体中文/ }).click()
     await fontRequested
-    await expect(page.locator('html')).toHaveAttribute('lang', 'en')
-    await expect(sheet.locator('.language-list')).toHaveAttribute('aria-busy', 'true')
+    // Locale and UI update immediately without blocking on slow font downloads
+    await expect(page.locator('html')).toHaveAttribute('lang', 'zh-Hans')
+    await expect(sheet).toHaveCount(0)
+    await expect(page.locator('h1')).toContainText('一天')
+    // Language pill stays single-line with centered icons for Chinese label
+    const pillBox = await langButton.boundingBox()
+    const codeBox = await langButton.locator('.language-code').boundingBox()
+    const chevronBox = await langButton.locator('.language-chevron').boundingBox()
+    expect(pillBox!.height).toBeLessThanOrEqual(36)
+    expect(codeBox!.height).toBeLessThanOrEqual(20)
+    expect(
+      Math.abs(codeBox!.y + codeBox!.height / 2 - (chevronBox!.y + chevronBox!.height / 2)),
+    ).toBeLessThanOrEqual(2.5)
   } finally {
     releaseFonts()
   }
-  await expect(page.locator('html')).toHaveAttribute('lang', 'zh-Hans')
-  await expect(sheet).toHaveCount(0)
-  expect(
-    await page.evaluate(() =>
-      document.fonts.check(
-        '700 1em "Noto Serif SC"',
-        document.querySelector('h1')?.textContent ?? '',
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        document.fonts.check(
+          '700 1em "Noto Serif SC"',
+          document.querySelector('h1')?.textContent ?? '',
+        ),
       ),
-    ),
-  ).toBe(true)
+    )
+    .toBe(true)
 })
 
 test('all pages stay within the desktop or narrow phone viewport', async ({ page }, testInfo) => {

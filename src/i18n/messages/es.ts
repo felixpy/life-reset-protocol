@@ -8,6 +8,8 @@ export const es: Messages = {
     game: 'Juego',
     language: 'Idioma',
     close: 'Cerrar',
+    cancel: 'Cancelar',
+    confirm: 'Confirmar',
     navigation: 'Navegación principal',
     data: 'Sesión y datos',
     local: 'Guardado en este dispositivo',

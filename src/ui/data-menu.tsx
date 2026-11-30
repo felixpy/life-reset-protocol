@@ -1,11 +1,15 @@
-import { useRef, useState } from 'react'
+import { Suspense, lazy, useRef, useState } from 'react'
 import { Archive, Ellipsis, FileDown, FileUp, Sparkles, Trash2 } from 'lucide-react'
 import { Link } from '../app/navigation'
-import { exportMarkdown, exportWorkspace } from '../domain/exports'
 import { parseWorkspace, type Session, type Workspace } from '../domain/session'
 import type { Messages } from '../i18n'
 import type { VisualCopy } from '../i18n/messages/visuals'
-import { Sheet } from './dialog'
+
+const loadDialog = () => import('./dialog')
+const Sheet = lazy(() => loadDialog().then((mod) => ({ default: mod.Sheet })))
+const ConfirmDialog = lazy(() => loadDialog().then((mod) => ({ default: mod.ConfirmDialog })))
+
+type PendingAction = { kind: 'reset' } | { kind: 'restore'; next: Workspace } | null
 
 export function DataMenu({
   workspace,
@@ -27,6 +31,7 @@ export function DataMenu({
   notify: (message: string, error?: boolean) => void
 }) {
   const [open, setOpen] = useState(false)
+  const [pending, setPending] = useState<PendingAction>(null)
   const input = useRef<HTMLInputElement>(null)
 
   async function importFile(file: File) {
@@ -38,10 +43,7 @@ export function DataMenu({
       notify(m.ui.importError, true)
       return
     }
-    if (window.confirm(m.ui.restoreConfirm)) {
-      restore(next)
-      notify(m.ui.importSuccess)
-    }
+    setPending({ kind: 'restore', next })
   }
 
   return (
@@ -61,86 +63,123 @@ export function DataMenu({
         className="icon-button data-trigger"
         type="button"
         aria-expanded={open}
+        aria-haspopup="dialog"
         aria-label={m.ui.data}
+        onPointerEnter={() => void loadDialog()}
+        onFocus={() => void loadDialog()}
         onClick={() => setOpen(true)}
       >
         <Ellipsis size={19} />
       </button>
       {open && (
-        <Sheet
-          title={labels.data}
-          badge={labels.local}
-          closeLabel={m.ui.close}
-          onClose={() => setOpen(false)}
-        >
-          <div className="data-actions">
-            <button
-              type="button"
-              aria-label={m.ui.markdown}
-              onClick={() => {
-                exportMarkdown(m, session)
-                setOpen(false)
-              }}
-            >
-              <FileDown size={17} /> {labels.markdown}
-            </button>
-            <button
-              type="button"
-              aria-label={m.ui.backup}
-              onClick={() => {
-                exportWorkspace(workspace)
-                setOpen(false)
-              }}
-            >
-              <FileDown size={17} /> {labels.backup}
-            </button>
-            <button
-              type="button"
-              aria-label={m.ui.restore}
-              onClick={() => {
-                input.current?.click()
-                setOpen(false)
-              }}
-            >
-              <FileUp size={17} /> {labels.restore}
-            </button>
-            <Link to={{ act: 'game', sample: true }} onClick={() => setOpen(false)}>
-              <Sparkles size={17} /> {labels.sample}
-            </Link>
-            <button
-              type="button"
-              className="data-reset"
-              aria-label={m.ui.newSession}
-              onClick={() => {
-                setOpen(false)
-                if (!workspace.current || window.confirm(m.ui.resetConfirm)) reset()
-              }}
-            >
-              <Trash2 size={17} /> {labels.reset}
-            </button>
-          </div>
-          {workspace.archives.length > 0 && (
-            <div className="archives">
-              <h2 className="meta">
-                <Archive size={16} />
-                {m.ui.archive}
-              </h2>
-              {workspace.archives.map((entry) => (
-                <button
-                  type="button"
-                  key={entry.id}
-                  onClick={() => {
-                    setOpen(false)
-                    showArchive(entry)
-                  }}
-                >
-                  <time dateTime={entry.startedOn}>{entry.startedOn}</time>
-                  <span>{entry.notes.vision || entry.notes.yearGoal || m.ui.gameSheet}</span>
-                </button>
-              ))}
+        <Suspense fallback={null}>
+          <Sheet
+            open={open}
+            title={labels.data}
+            badge={labels.local}
+            closeLabel={m.ui.close}
+            onClose={() => setOpen(false)}
+          >
+            <div className="data-actions">
+              <button
+                type="button"
+                aria-label={m.ui.markdown}
+                onClick={() => {
+                  setOpen(false)
+                  void import('../domain/exports').then(({ exportMarkdown }) =>
+                    exportMarkdown(m, session),
+                  )
+                }}
+              >
+                <FileDown size={17} /> {labels.markdown}
+              </button>
+              <button
+                type="button"
+                aria-label={m.ui.backup}
+                onClick={() => {
+                  setOpen(false)
+                  void import('../domain/exports').then(({ exportWorkspace }) =>
+                    exportWorkspace(workspace),
+                  )
+                }}
+              >
+                <FileDown size={17} /> {labels.backup}
+              </button>
+              <button
+                type="button"
+                aria-label={m.ui.restore}
+                onClick={() => {
+                  input.current?.click()
+                  setOpen(false)
+                }}
+              >
+                <FileUp size={17} /> {labels.restore}
+              </button>
+              <Link to={{ act: 'game', sample: true }} onClick={() => setOpen(false)}>
+                <Sparkles size={17} /> {labels.sample}
+              </Link>
+              <button
+                type="button"
+                className="data-reset"
+                aria-label={m.ui.newSession}
+                onClick={() => {
+                  setOpen(false)
+                  if (!workspace.current) {
+                    reset()
+                  } else {
+                    setPending({ kind: 'reset' })
+                  }
+                }}
+              >
+                <Trash2 size={17} /> {labels.reset}
+              </button>
             </div>
-          )}
-        </Sheet>
+            {workspace.archives.length > 0 && (
+              <div className="archives">
+                <h2 className="meta">
+                  <Archive size={16} />
+                  {m.ui.archive}
+                </h2>
+                {workspace.archives.map((entry) => (
+                  <button
+                    type="button"
+                    key={entry.id}
+                    onClick={() => {
+                      setOpen(false)
+                      showArchive(entry)
+                    }}
+                  >
+                    <time dateTime={entry.startedOn}>{entry.startedOn}</time>
+                    <span>{entry.notes.vision || entry.notes.yearGoal || m.ui.gameSheet}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </Sheet>
+        </Suspense>
+      )}
+      {pending && (
+        <Suspense fallback={null}>
+          <ConfirmDialog
+            open={Boolean(pending)}
+            title={pending.kind === 'reset' ? m.ui.newSession : m.ui.restore}
+            description={pending.kind === 'reset' ? m.ui.resetConfirm : m.ui.restoreConfirm}
+            cancelLabel={m.ui.cancel}
+            confirmLabel={m.ui.confirm}
+            destructive={pending.kind === 'reset'}
+            onCancel={() => setPending(null)}
+            onConfirm={() => {
+              const action = pending
+              setPending(null)
+              if (action.kind === 'reset') {
+                reset()
+              } else {
+                restore(action.next)
+                notify(m.ui.importSuccess)
+              }
+            }}
+          />
+        </Suspense>
       )}
     </>
   )
