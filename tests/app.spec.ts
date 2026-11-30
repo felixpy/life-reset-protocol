@@ -151,4 +151,25 @@ test('seo metadata and structured data update cleanly across routes', async ({ p
     'href',
     'https://oneday-protocol.pages.dev/mind/identity',
   )
+  await expect(page.locator('link[rel="alternate"][hreflang]')).toHaveCount(8)
+  await page.goto('/zh/mind/identity')
+  await expect(page.locator('html')).toHaveAttribute('lang', 'zh-Hans')
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    'href',
+    'https://oneday-protocol.pages.dev/zh/mind/identity',
+  )
+  expect(await page.evaluate(() => localStorage.length)).toBe(0)
+})
+
+test('custom time picker popover selects time without clipping', async ({ page }) => {
+  await page.goto('/protocol/evening')
+  await page.getByRole('button', { name: 'Add time block' }).click()
+  await page.locator('.time-picker-trigger').first().click()
+  const popover = page.locator('.time-picker-popover')
+  await expect(popover).toBeVisible()
+  await popover.getByRole('group', { name: 'HH' }).getByRole('button', { name: '12' }).click()
+  await popover.getByRole('group', { name: 'MM' }).getByRole('button', { name: '35' }).click()
+  await expect(popover).toHaveCount(0)
+  const raw = await page.evaluate(() => localStorage.getItem('one-day-reset.workspace'))
+  expect(JSON.parse(raw!).current.levers[0].start).toBe('12:35')
 })
