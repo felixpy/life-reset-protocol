@@ -1,19 +1,34 @@
-import { useRef, useState, type ReactNode } from 'react'
+import { Suspense, lazy, useState, type ReactNode } from 'react'
 import {
   ArrowUpRight,
   BadgeCheck,
   BookOpen,
+  Check,
+  ChevronDown,
   Compass,
   Globe2,
   PenLine,
   Target,
-  Check,
 } from 'lucide-react'
 import { Link, type Route } from '../app/navigation'
 import { localeCodes, locales, type Locale } from '../i18n/locales'
-import type { Messages } from '../i18n'
-import { Sheet } from './dialog'
-import { author, authorImage, brand, essay, maker, makerImage, source } from './paths'
+import { ensureLocaleMessages, prefetchLocale, type Messages } from '../i18n'
+import {
+  author,
+  authorImage,
+  authorImageAvif,
+  authorImageWebp,
+  brand,
+  essay,
+  maker,
+  makerImage,
+  makerImageAvif,
+  makerImageWebp,
+  source,
+} from './paths'
+
+const loadDialog = () => import('./dialog')
+const Sheet = lazy(() => loadDialog().then((mod) => ({ default: mod.Sheet })))
 
 const acts = [
   { key: 'home', icon: Compass },
@@ -33,7 +48,6 @@ export function Header({
   resume,
   locale,
   setLocale,
-  prepareLocale,
   m,
   extras,
   pageTools,
@@ -43,38 +57,32 @@ export function Header({
   resume: Route
   locale: Locale
   setLocale: (locale: Locale) => void
-  prepareLocale: (locale: Locale) => Promise<void>
   m: Messages
   extras?: ReactNode
   pageTools?: ReactNode
   mode?: 'light' | 'dark' | 'hero'
 }) {
   const [open, setOpen] = useState(false)
-  const [loading, setLoading] = useState(false)
-  const requested = useRef<Locale | null>(null)
 
-  function close() {
-    requested.current = null
-    setLoading(false)
-    setOpen(false)
-  }
-
-  async function choose(code: Locale) {
-    if (code === locale) {
-      close()
-      return
-    }
-    requested.current = code
-    setLoading(true)
-    try {
-      await prepareLocale(code)
-    } finally {
-      if (requested.current === code) {
-        setLocale(code)
-        close()
+  function openSheet() {
+    setOpen(true)
+    for (const code of localeCodes) {
+      if (code !== locale) {
+        void ensureLocaleMessages(code).catch(() => undefined)
       }
     }
   }
+
+  function choose(code: Locale) {
+    if (code === locale) {
+      setOpen(false)
+      return
+    }
+    prefetchLocale(code)
+    setLocale(code)
+    setOpen(false)
+  }
+
   return (
     <header className={`top-header no-print top-header--${mode}`}>
       <div className="shell header-grid">
@@ -100,37 +108,46 @@ export function Header({
             className="language-button"
             aria-label={m.ui.language}
             aria-expanded={open}
-            onClick={() => setOpen(true)}
+            aria-haspopup="dialog"
+            onPointerEnter={() => void loadDialog()}
+            onFocus={() => void loadDialog()}
+            onClick={openSheet}
           >
-            <Globe2 size={13} /> {locales[locale].short} <span aria-hidden="true">⌄</span>
+            <Globe2 size={14} className="language-icon" aria-hidden="true" />
+            <span className="language-code">{locales[locale].short}</span>
+            <ChevronDown size={13} className="language-chevron" aria-hidden="true" />
           </button>
           {extras}
         </div>
       </div>
       {open && (
-        <Sheet
-          variant="language"
-          title={`${m.ui.language} · ${localeCodes.length}`}
-          closeLabel={m.ui.close}
-          onClose={close}
-        >
-          <div className="language-list" aria-busy={loading}>
-            {localeCodes.map((code) => (
-              <button
-                key={code}
-                type="button"
-                lang={locales[code].tag}
-                aria-pressed={code === locale}
-                disabled={loading}
-                onClick={() => void choose(code)}
-              >
-                <span className="meta">{code.toUpperCase()}</span>
-                {locales[code].label}
-                {code === locale && <Check size={14} aria-hidden="true" />}
-              </button>
-            ))}
-          </div>
-        </Sheet>
+        <Suspense fallback={null}>
+          <Sheet
+            open={open}
+            variant="language"
+            title={`${m.ui.language} · ${localeCodes.length}`}
+            closeLabel={m.ui.close}
+            onClose={() => setOpen(false)}
+          >
+            <div className="language-list">
+              {localeCodes.map((code) => (
+                <button
+                  key={code}
+                  type="button"
+                  lang={locales[code].tag}
+                  aria-pressed={code === locale}
+                  onPointerEnter={() => prefetchLocale(code)}
+                  onFocus={() => prefetchLocale(code)}
+                  onClick={() => choose(code)}
+                >
+                  <span className="meta">{code.toUpperCase()}</span>
+                  {locales[code].label}
+                  {code === locale && <Check size={14} aria-hidden="true" />}
+                </button>
+              ))}
+            </div>
+          </Sheet>
+        </Suspense>
       )}
     </header>
   )
@@ -164,7 +181,11 @@ export function Footer({ m, full = false }: { m: Messages; full?: boolean }) {
           rel="noreferrer"
           aria-label="Dan Koe (@thedankoe)"
         >
-          <img src={authorImage} alt="" width="44" height="44" />
+          <picture className="avatar-picture">
+            <source type="image/avif" srcSet={authorImageAvif} />
+            <source type="image/webp" srcSet={authorImageWebp} />
+            <img src={authorImage} alt="" width={44} height={44} loading="lazy" decoding="async" />
+          </picture>
           <div>
             <div className="source-credit">
               <strong>Dan Koe</strong>
@@ -186,7 +207,11 @@ export function Footer({ m, full = false }: { m: Messages; full?: boolean }) {
             <ArrowUpRight size={13} />
           </a>
           <a className="maker-credit" href={maker} target="_blank" rel="noreferrer">
-            <img src={makerImage} alt="" width="22" height="22" />
+            <picture className="avatar-picture">
+              <source type="image/avif" srcSet={makerImageAvif} />
+              <source type="image/webp" srcSet={makerImageWebp} />
+              <img src={makerImage} alt="" width={22} height={22} loading="lazy" decoding="async" />
+            </picture>
             <span>
               {m.ui.builtBy} <strong>@gofelixpy</strong>
             </span>

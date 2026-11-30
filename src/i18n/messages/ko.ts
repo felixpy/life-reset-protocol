@@ -8,6 +8,8 @@ export const ko: Messages = {
     game: '게임',
     language: '언어',
     close: '닫기',
+    cancel: '취소',
+    confirm: '확인',
     navigation: '기본 탐색',
     data: '세션 및 데이터',
     local: '이 기기에 저장됨',

@@ -79,19 +79,39 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  inline-size: 64px;
+  min-inline-size: 72px;
+  height: 32px;
   flex: none;
   gap: 6px;
-  min-height: 30px;
   border: 1px solid currentColor;
-  padding: 3px 9px;
+  padding: 0 11px;
   border-radius: 100px;
-  font: 500 10px var(--mono);
+  font: 500 11px/1 var(--mono);
+  white-space: nowrap;
   background: transparent;
   color: inherit;
+  transition: background 0.18s ease;
 }
 .language-button:hover {
   background: #80808030;
+}
+.language-icon,
+.language-chevron {
+  display: block;
+  flex: none;
+}
+.language-code {
+  display: inline-flex;
+  align-items: center;
+  line-height: 1;
+  white-space: nowrap;
+}
+.language-chevron {
+  opacity: 0.78;
+  transition: transform 0.2s ease;
+}
+.language-button[aria-expanded='true'] .language-chevron {
+  transform: rotate(180deg);
 }
 .data-trigger {
   border-color: var(--rule);
@@ -116,6 +136,9 @@
 .source-footer--home .source-inner {
   min-height: 87px;
 }
+.avatar-picture {
+  display: contents;
+}
 .source-author,
 .source-credit,
 .source-actions,
@@ -124,7 +147,7 @@
   align-items: center;
   gap: 12px;
 }
-.source-author > img,
+.source-author img,
 .maker-credit img {
   border-radius: 50%;
   object-fit: cover;
@@ -193,31 +216,39 @@
 .source-link > svg {
   flex: none;
 }
+
+/* @ui-sdk/react Dialog Sheet & Backdrop */
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: #0b0c0e66;
+}
 .sheet {
   position: fixed;
+  z-index: 41;
   inset: calc(var(--header-height) + 6px)
     max(var(--gutter), calc((100% - var(--shell-width)) / 2 + var(--gutter))) auto auto;
   margin: 0;
   max-width: min(420px, calc(100vw - 44px));
   width: max-content;
   max-height: calc(100dvh - 112px);
+  overflow-y: auto;
   color-scheme: dark;
   color: #f4f5f6;
   background: #14161a;
   border: 1px solid #30333b;
   border-radius: 13px;
   padding: 13px;
-  box-shadow: 0 24px 60px #0005;
-}
-.sheet::backdrop {
-  background: #0b0c0e55;
+  box-shadow: 0 24px 60px #0006;
+  outline: none;
 }
 .sheet--language {
   min-width: 250px;
 }
 @media (min-width: 768px) {
-  .sheet--data::backdrop,
-  .sheet--language::backdrop {
+  .sheet-backdrop--data,
+  .sheet-backdrop--language {
     background: transparent;
   }
   .sheet--data {
@@ -248,6 +279,12 @@
   padding: 0 6px 9px;
   color: #b3b7c0;
 }
+.sheet-heading h2 {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.5;
+}
 .sheet-heading .icon-button {
   background: #ffffff10;
 }
@@ -272,6 +309,7 @@
   gap: 12px;
   align-items: center;
   min-height: 42px;
+  transition: background 0.15s ease;
 }
 .language-list button:hover,
 .language-list button[aria-pressed='true'],
@@ -328,6 +366,59 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+/* @ui-sdk/react AlertDialog confirmation modal */
+.confirm-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: #0b0c0eb3;
+  backdrop-filter: blur(6px);
+}
+.confirm-dialog {
+  position: fixed;
+  z-index: 61;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(410px, calc(100vw - 32px));
+  display: grid;
+  gap: 14px;
+  padding: 22px;
+  border-radius: 14px;
+  color-scheme: dark;
+  color: #f4f5f6;
+  background: linear-gradient(155deg, #191c22, #111317);
+  border: 1px solid #30343e;
+  box-shadow: 0 28px 72px #0009;
+  outline: none;
+}
+.confirm-title {
+  font-family: var(--display);
+  font-size: 26px;
+  line-height: 1.15;
+  color: #fff;
+}
+.confirm-description {
+  font-size: 14px;
+  line-height: 1.55;
+  color: #b4b9c3;
+}
+.confirm-actions {
+  display: flex;
+  justify-content: end;
+  gap: 10px;
+  margin-top: 6px;
+}
+.confirm-cancel {
+  border-color: #3c404b;
+  color: #e4e6eb;
+}
+.confirm-cancel:hover {
+  background: #ffffff14;
+  color: #fff;
+}
+
 @media (max-width: 1040px) {
   .source-url {
     display: none;
@@ -392,7 +483,7 @@
   .source-author {
     gap: 13px;
   }
-  .source-author > img {
+  .source-author img {
     width: 36px;
     height: 36px;
   }

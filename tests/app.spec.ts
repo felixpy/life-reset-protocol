@@ -90,8 +90,11 @@ test('invalid backups leave records intact and reset archives the complete sessi
     'An archived note.',
   )
   await page.getByRole('button', { name: 'Session & data' }).click()
-  page.once('dialog', (dialog) => void dialog.accept())
   await page.getByRole('button', { name: 'Start a fresh session' }).click()
+  const confirmDialog = page.getByRole('alertdialog')
+  await expect(confirmDialog).toBeVisible()
+  await confirmDialog.getByRole('button', { name: 'Confirm' }).click()
+  await expect(confirmDialog).toHaveCount(0)
   await expect(page.getByRole('textbox', { name: /quiet dissatisfaction/ })).toHaveValue('')
   const raw = await page.evaluate(() => localStorage.getItem('one-day-reset.workspace'))
   expect(JSON.parse(raw!).archives[0].notes.q1).toBe('An archived note.')
@@ -124,4 +127,28 @@ test('model controls respond and layouts fit the viewport', async ({ page }) => 
       await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
     ).toBe(true)
   }
+})
+
+test('seo metadata and structured data update cleanly across routes', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    'href',
+    'https://oneday-protocol.pages.dev/',
+  )
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+    'content',
+    /\/images\/og-cover\.jpg$/,
+  )
+  const ldBlocks = await page.locator('script[type="application/ld+json"]').allTextContents()
+  expect(ldBlocks.length).toBeGreaterThanOrEqual(2)
+  for (const raw of ldBlocks) {
+    const parsed = JSON.parse(raw)
+    expect(parsed['@context']).toBe('https://schema.org')
+  }
+  await page.goto('/mind/identity')
+  await expect(page).toHaveTitle(/Identity.*ONE-DAY RESET/)
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    'href',
+    'https://oneday-protocol.pages.dev/mind/identity',
+  )
 })

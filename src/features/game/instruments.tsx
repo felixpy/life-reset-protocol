@@ -1,4 +1,5 @@
 import { useId } from 'react'
+import { Progress, ProgressIndicator, ProgressTrack } from '@ui-sdk/react/progress'
 import { motion, useReducedMotion } from 'motion/react'
 import type { VisualCopy } from '../../i18n/messages/visuals'
 
@@ -21,7 +22,11 @@ export function YearProgress({ date, labels }: { date: Date; labels: Labels }) {
         </span>
         <span>{labels.remaining.replace('{days}', String(days))}</span>
       </div>
-      <progress max={100} value={value} aria-label={labels.elapsed} />
+      <Progress max={100} value={value} aria-label={labels.elapsed} className="year-progress-bar">
+        <ProgressTrack className="year-progress-track">
+          <ProgressIndicator className="year-progress-indicator" />
+        </ProgressTrack>
+      </Progress>
     </div>
   )
 }

@@ -1,0 +1,23 @@
+# One-Day Reset
+
+> A private, local-first web workbench that turns Dan Koe's essay "How to fix your entire life in 1 day" into five interactive mental models, a three-phase one-day reflection protocol, and a six-part Life Game Sheet. Available in English, Simplified Chinese, Japanese, Spanish, French, German, and Korean. All personal notes remain in local browser storage with JSON, Markdown, .ics calendar, and poster exports.
+
+## Core Pages
+
+- [Home](https://oneday-protocol.pages.dev/): Overview of the three-act reset system and quick start.
+- [Act III: Sample Life Game Sheet](https://oneday-protocol.pages.dev/game/sample): Read-only example of a completed six-part Life Game Sheet.
+- [Act III: Personal Life Game Sheet](https://oneday-protocol.pages.dev/game): Interactive workspace for vision, anti-vision, 1-year mission, 1-month project, daily levers, and rules.
+
+## Act I — Five Mental Models
+
+- [Identity vs. Action](https://oneday-protocol.pages.dev/mind/identity): Why lasting change follows identity shifts rather than willpower alone.
+- [Hidden Motives](https://oneday-protocol.pages.dev/mind/motives): Teleological model of unconscious goals behind procrastination and comfort habits.
+- [The Identity Loop](https://oneday-protocol.pages.dev/mind/identity-loop): How self-reinforcing behavioral loops form and where to intervene.
+- [Ego Development Stages](https://oneday-protocol.pages.dev/mind/ego-stages): Nine stages of ego development from impulsive survival to integrated self-authorship.
+- [Cybernetic Feedback](https://oneday-protocol.pages.dev/mind/feedback): Steering toward a goal vector through rapid sense-and-adjust cycles.
+
+## Act II — One-Day Protocol
+
+- [Morning Excavation](https://oneday-protocol.pages.dev/protocol/morning): 14 structured writing prompts to surface dissatisfaction, anti-vision, and identity direction.
+- [Daytime Pattern Interrupts](https://oneday-protocol.pages.dev/protocol/daytime): Six scheduled check-in prompts with exportable `.ics` calendar reminders and walk prompts.
+- [Evening Synthesis](https://oneday-protocol.pages.dev/protocol/evening): Distill insights into core tension, vision, anti-vision, yearly/monthly lenses, and up to three daily levers.

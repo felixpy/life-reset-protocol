@@ -1,0 +1,17 @@
+{
+  "name": "One-Day Reset — Fix Your Entire Life in One Day",
+  "short_name": "One-Day Reset",
+  "description": "A private, local-first reflection workbench with five interactive mental models, a one-day protocol, and a personal Life Game Sheet.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b0c0e",
+  "theme_color": "#0b0c0e",
+  "icons": [
+    {
+      "src": "/brand/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
