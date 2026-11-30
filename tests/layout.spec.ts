@@ -204,7 +204,7 @@ test('the restored diagram and game interactions work in both layouts', async ({
   )
   await page.goto('/game')
   await expect(page.getByRole('progressbar', { name: 'Year elapsed' })).toBeVisible()
-  await expect(page.getByRole('img', { name: /30-day sprint: 0% XP/ })).toBeVisible()
+  await expect(page.getByRole('progressbar', { name: 'Month elapsed' })).toBeVisible()
   if (!mobile) {
     await expect(page.getByRole('img', { name: /Attention forcefield/ })).toBeVisible()
   }
