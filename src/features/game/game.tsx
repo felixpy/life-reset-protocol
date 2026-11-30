@@ -141,20 +141,24 @@ export function Game({
                   {index < 2 && <span aria-hidden="true">0{index + 1}</span>}
                 </div>
                 {canEdit ? (
-                  <textarea
-                    aria-label={m.game.cards[index]}
-                    rows={3}
-                    value={activeSession?.notes[id] ?? ''}
-                    placeholder={m.protocol.synthesis[id]}
-                    maxLength={12000}
-                    onChange={(event) => note(id, event.target.value)}
-                  />
+                  <div className="game-card-editor">
+                    <textarea
+                      className="game-card-copy"
+                      aria-label={m.game.cards[index]}
+                      rows={3}
+                      value={activeSession?.notes[id] ?? ''}
+                      placeholder={m.protocol.synthesis[id]}
+                      maxLength={12000}
+                      onChange={(event) => note(id, event.target.value)}
+                    />
+                  </div>
                 ) : (
-                  <p>{activeSession?.notes[id] || m.ui.empty}</p>
+                  <p className="game-card-copy">{activeSession?.notes[id] || m.ui.empty}</p>
                 )}
                 {id === 'vision' &&
                   (canEdit ? (
                     <textarea
+                      className="identity-statement"
                       aria-label={m.protocol.synthesis.identityStatement}
                       rows={1}
                       value={activeSession?.notes.identityStatement ?? ''}
@@ -214,7 +218,7 @@ export function Game({
                       >
                         <Icon size={17} />
                         <span className="meta">{[start, end].filter(Boolean).join('–')}</span>
-                        <span>{action}</span>
+                        <span className="quest-action">{action}</span>
                       </button>
                     </li>
                   )

@@ -213,6 +213,69 @@ test('the restored diagram and game interactions work in both layouts', async ({
   await expect(page.getByText('Sample session')).toBeVisible()
 })
 
+test('game editors keep the viewing typography', async ({ page }, testInfo) => {
+  const mobile = testInfo.project.name === 'mobile'
+  await page.goto('/game')
+  await page
+    .getByRole('button', { name: 'Edit sheet', exact: true })
+    .filter({ visible: true })
+    .click()
+  await page.getByRole('button', { name: 'Add time block' }).click()
+  await page.getByRole('button', { name: 'Add rule' }).click()
+
+  const fields = [
+    [
+      '.game-card--vision .game-card-copy',
+      '.game-card--vision textarea.game-card-copy',
+      mobile ? 13 : 14,
+    ],
+    [
+      '.game-card--antiVision .game-card-copy',
+      '.game-card--antiVision textarea.game-card-copy',
+      mobile ? 13 : 14,
+    ],
+    [
+      '.game-card--yearGoal .game-card-copy',
+      '.game-card--yearGoal textarea.game-card-copy',
+      mobile ? 20 : 24,
+    ],
+    [
+      '.game-card--monthProject .game-card-copy',
+      '.game-card--monthProject textarea.game-card-copy',
+      mobile ? 20 : 24,
+    ],
+    ['.identity-statement', 'textarea.identity-statement', mobile ? 16 : 19],
+    ['.quest-action', '.quests .editor-field textarea', mobile ? 12 : 15],
+    ['.game-rules li', '.game-rules .editor-field textarea', 13],
+  ] as const
+
+  const renderedTypography = (selector: string) =>
+    page.locator(selector).evaluate((element) => {
+      const { fontFamily, fontStyle, fontWeight, fontSize, lineHeight, transform } =
+        getComputedStyle(element)
+      const scale = transform === 'none' ? 1 : new DOMMatrixReadOnly(transform).a
+      return {
+        fontFamily,
+        fontStyle,
+        fontWeight,
+        fontSize: Number.parseFloat(fontSize) * scale,
+        lineHeight: Math.round(Number.parseFloat(lineHeight) * scale * 100) / 100,
+      }
+    })
+
+  const edited = []
+  for (const [index, [, selector]] of fields.entries()) {
+    await page.locator(selector).fill(`Example ${index + 1}`)
+    edited.push(await renderedTypography(selector))
+  }
+  await page.getByRole('button', { name: 'Done', exact: true }).filter({ visible: true }).click()
+  for (const [index, [selector, , size]] of fields.entries()) {
+    const displayed = await renderedTypography(selector)
+    expect(displayed.fontSize, selector).toBe(size)
+    expect(edited[index], selector).toEqual(displayed)
+  }
+})
+
 test('mobile inputs and textareas stay at least 16px to prevent iOS auto-zoom', async ({
   page,
 }, testInfo) => {
