@@ -60,6 +60,8 @@ export const ja: Messages = {
     backup: 'JSONでバックアップ',
     restore: 'JSONから復元',
     archive: '過去のセッション',
+    deleteArchive: '過去のセッションを削除',
+    deleteArchiveConfirm: 'この過去のセッションを端末から完全に削除しますか？',
     newSession: '新しいセッションを始める',
     resetConfirm: 'このセッションを保存し、空白から始めますか？',
     restoreConfirm: 'このバックアップで端末上のデータを置き換えますか？',

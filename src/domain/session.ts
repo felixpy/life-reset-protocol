@@ -224,6 +224,31 @@ export function progress(value: Session | null, date: string) {
   )
 }
 
+export function sortLevers(levers: readonly Lever[]): Lever[] {
+  return [...levers].sort((a, b) => {
+    const aPrimary = a.start || a.end
+    const bPrimary = b.start || b.end
+    if (!aPrimary && !bPrimary) return 0
+    if (!aPrimary) return 1
+    if (!bPrimary) return -1
+    if (aPrimary !== bPrimary) return aPrimary.localeCompare(bPrimary)
+    const aHasStart = Boolean(a.start)
+    const bHasStart = Boolean(b.start)
+    if (aHasStart !== bHasStart) return aHasStart ? -1 : 1
+    if (a.end !== b.end) {
+      if (!a.end) return 1
+      if (!b.end) return -1
+      return a.end.localeCompare(b.end)
+    }
+    return 0
+  })
+}
+
+export function removeArchive(workspace: Workspace, id: string): Workspace {
+  const archives = workspace.archives.filter((entry) => entry.id !== id)
+  return archives.length === workspace.archives.length ? workspace : { ...workspace, archives }
+}
+
 export function changeLevers(value: Session, levers: Lever[], date: string): Session {
   const next = { ...value, levers }
   const entry = value.attendance[date]
@@ -242,18 +267,25 @@ export function changeLevers(value: Session, levers: Lever[], date: string): Ses
 }
 
 export function toggleLever(value: Session, id: string, date: string): Session {
-  const { planned, completed } = progress(value, date)
-  if (!planned.includes(id)) return value
+  const activeIds = value.levers
+    .filter(({ action }) => action.trim())
+    .map(({ id: leverId }) => leverId)
+  if (!activeIds.includes(id)) return value
+  const existing = progress(value, date)
+  const planned = existing.planned.includes(id) ? existing.planned : [...existing.planned, id]
+  const completed = existing.completed.includes(id)
+    ? existing.completed.filter((entry) => entry !== id)
+    : [...existing.completed, id]
+  if (completed.length === 0) {
+    const attendance = { ...value.attendance }
+    delete attendance[date]
+    return { ...value, attendance }
+  }
   return {
     ...value,
     attendance: {
       ...value.attendance,
-      [date]: {
-        planned,
-        completed: completed.includes(id)
-          ? completed.filter((entry) => entry !== id)
-          : [...completed, id],
-      },
+      [date]: { planned, completed },
     },
   }
 }

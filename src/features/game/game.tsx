@@ -2,7 +2,14 @@ import { useEffect, useMemo, useState } from 'react'
 import { MotionConfig } from 'motion/react'
 import { ArrowRight, Circle, CircleCheck, Download, Pencil, Printer } from 'lucide-react'
 import { Link } from '../../app/navigation'
-import { localDay, progress, type Lever, type Rule, type Session } from '../../domain/session'
+import {
+  localDay,
+  progress,
+  sortLevers,
+  type Lever,
+  type Rule,
+  type Session,
+} from '../../domain/session'
 import type { NoteId } from '../../domain/protocol'
 import type { Messages } from '../../i18n'
 import type { VisualCopy } from '../../i18n/messages/visuals'
@@ -41,13 +48,14 @@ export function Game({
   preview?: string
   note: (id: NoteId, text: string) => void
   levers: (items: Lever[]) => void
-  toggle: (id: string) => void
+  toggle: (id: string, date: string) => void
   rules: (items: Rule[]) => void
 }) {
   const [exporting, setExporting] = useState(false)
   const [exportFailed, setExportFailed] = useState(false)
   const canEdit = editing && !preview
   const today = localDay(day)
+  const [selectedDate, setSelectedDate] = useState(today)
   const activeSession = useMemo(
     () => (isSample ? makeSample(m, new Date(`${today}T12:00:00`)) : session),
     [isSample, m, today, session],
@@ -57,7 +65,8 @@ export function Game({
     const entry = date === today ? progress(activeSession, date) : activeSession?.attendance[date]
     return { date, planned: entry?.planned.length ?? 0, complete: entry?.completed.length ?? 0 }
   })
-  const todayProgress = progress(activeSession, today)
+  const activeDate = weekly.some(({ date }) => date === selectedDate) ? selectedDate : today
+  const activeProgress = progress(activeSession, activeDate)
   const completed = weekly.reduce((total, entry) => total + entry.complete, 0)
   const planned = weekly.reduce((total, entry) => total + entry.planned, 0)
   const ratio = planned ? Math.round((completed * 100) / planned) : 0
@@ -170,19 +179,32 @@ export function Game({
           </div>
           <section className="dark-card quests">
             <div className="section-line">
-              <h2 className="meta">05 · {m.ui.daily}</h2>
+              <div className="quests-heading">
+                <h2 className="meta">05 · {m.ui.daily}</h2>
+                {activeDate !== today && (
+                  <span className="quests-date meta">
+                    <time dateTime={activeDate}>{activeDate}</time>
+                    <button
+                      type="button"
+                      className="quests-today"
+                      onClick={() => setSelectedDate(today)}
+                    >
+                      {m.ui.today}
+                    </button>
+                  </span>
+                )}
+              </div>
               <span className="meta">
-                {todayProgress.completed.length}/{todayProgress.planned.length} {m.ui.completed}
+                {activeProgress.completed.length}/{activeProgress.planned.length} {m.ui.completed}
               </span>
             </div>
             {canEdit ? (
               <LeverEditor items={activeSession?.levers ?? []} onChange={levers} m={m} />
             ) : activeSession?.levers.some(({ action }) => action.trim()) ? (
               <ul>
-                {activeSession.levers
-                  .filter(({ action }) => action.trim())
-                  .map(({ id, action, start, end }) => {
-                    const complete = todayProgress.completed.includes(id)
+                {sortLevers(activeSession.levers.filter(({ action }) => action.trim())).map(
+                  ({ id, action, start, end }) => {
+                    const complete = activeProgress.completed.includes(id)
                     const Icon = complete ? CircleCheck : Circle
                     return (
                       <li key={id}>
@@ -191,7 +213,7 @@ export function Game({
                           className="quest-line"
                           disabled={Boolean(preview)}
                           aria-pressed={complete}
-                          onClick={() => toggle(id)}
+                          onClick={() => toggle(id, activeDate)}
                         >
                           <Icon size={17} />
                           <span className="meta">{[start, end].filter(Boolean).join('–')}</span>
@@ -199,7 +221,8 @@ export function Game({
                         </button>
                       </li>
                     )
-                  })}
+                  },
+                )}
               </ul>
             ) : (
               <p className="subtle">{m.ui.noLevers}</p>
@@ -233,17 +256,26 @@ export function Game({
             </div>
             <ol>
               {weekly.map(({ date, planned: amount, complete }) => (
-                <li key={date} aria-label={`${date} · ${complete}/${amount}`}>
-                  <div aria-hidden="true">
-                    {[0, 1, 2].map((part) => (
-                      <span key={part} data-done={part < complete} data-today={date === today} />
-                    ))}
-                  </div>
-                  <time dateTime={date}>
-                    {new Intl.DateTimeFormat(locale, {
-                      weekday: 'short',
-                    }).format(new Date(`${date}T12:00:00`))}
-                  </time>
+                <li key={date}>
+                  <button
+                    type="button"
+                    className="cadence-day"
+                    aria-pressed={date === activeDate}
+                    aria-label={`${date} · ${complete}/${amount}`}
+                    data-today={date === today}
+                    onClick={() => setSelectedDate(date)}
+                  >
+                    <div aria-hidden="true">
+                      {[0, 1, 2].map((part) => (
+                        <span key={part} data-done={part < complete} data-today={date === today} />
+                      ))}
+                    </div>
+                    <time dateTime={date}>
+                      {new Intl.DateTimeFormat(locale, {
+                        weekday: 'short',
+                      }).format(new Date(`${date}T12:00:00`))}
+                    </time>
+                  </button>
                 </li>
               ))}
             </ol>

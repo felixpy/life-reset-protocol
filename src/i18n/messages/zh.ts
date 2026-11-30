@@ -60,6 +60,8 @@ export const zh: Messages = {
     backup: '备份 JSON',
     restore: '恢复 JSON',
     archive: '历史会话',
+    deleteArchive: '删除历史会话',
+    deleteArchiveConfirm: '要从本机永久删除这条历史会话吗？',
     newSession: '开始新的重启',
     resetConfirm: '归档此次会话，然后从空白开始吗？',
     restoreConfirm: '用这份备份替换本机工作区吗？',

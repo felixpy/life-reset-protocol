@@ -58,6 +58,8 @@ export const en = {
     backup: 'Back up JSON',
     restore: 'Restore JSON',
     archive: 'Past sessions',
+    deleteArchive: 'Delete past session',
+    deleteArchiveConfirm: 'Permanently delete this past session from this device?',
     newSession: 'Start a fresh session',
     resetConfirm: 'Archive this session and start with a blank workspace?',
     restoreConfirm: 'Replace the local workspace with this backup?',

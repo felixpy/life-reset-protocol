@@ -173,3 +173,95 @@ test('custom time picker popover selects time without clipping', async ({ page }
   const raw = await page.evaluate(() => localStorage.getItem('one-day-reset.workspace'))
   expect(JSON.parse(raw!).current.levers[0].start).toBe('12:35')
 })
+
+test('past sessions can be opened and individually deleted with confirmation', async ({ page }) => {
+  await page.goto('/protocol/morning')
+  await page.getByRole('textbox', { name: /quiet dissatisfaction/ }).fill('Session to remove.')
+  await page.getByRole('button', { name: 'Session & data' }).click()
+  await page.getByRole('button', { name: 'Start a fresh session' }).click()
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Confirm' }).click()
+
+  await page.getByRole('button', { name: 'Session & data' }).click()
+  await page.locator('.archive-open').first().click()
+  await expect(page).toHaveURL(/\/game\/archive\//)
+
+  await page.getByRole('button', { name: 'Session & data' }).click()
+  await page.locator('.archive-delete').first().click()
+  const dialog = page.getByRole('alertdialog')
+  await expect(dialog).toBeVisible()
+  await dialog.getByRole('button', { name: 'Confirm' }).click()
+  await expect(dialog).toHaveCount(0)
+  await expect(page).toHaveURL(/\/game$/)
+
+  const raw = await page.evaluate(() => localStorage.getItem('one-day-reset.workspace'))
+  expect(JSON.parse(raw!).archives).toHaveLength(0)
+})
+
+test('daily actions sort chronologically and 7-day cadence supports backfilling past days', async ({
+  page,
+}) => {
+  const session = {
+    version: 1,
+    locale: 'en',
+    current: {
+      id: '11111111-1111-4111-8111-111111111111',
+      startedOn: '2026-11-30',
+      notes: {},
+      levers: [
+        {
+          id: '22222222-2222-4222-8222-222222222222',
+          action: 'Sleep',
+          start: '23:55',
+          end: '00:00',
+        },
+        {
+          id: '33333333-3333-4333-8333-333333333333',
+          action: 'Wash up',
+          start: '23:00',
+          end: '23:00',
+        },
+      ],
+      rules: [],
+      attendance: {},
+      cursor: { phase: 'morning', prompt: 'q1' },
+      egoStage: null,
+    },
+    archives: [],
+  }
+  await page.addInitScript((value) => {
+    if (!localStorage.getItem('one-day-reset.workspace')) {
+      localStorage.setItem('one-day-reset.workspace', JSON.stringify(value))
+    }
+  }, session)
+
+  await page.goto('/game')
+  const quests = page.locator('.quest-line')
+  await expect(quests).toHaveCount(2)
+  await expect(quests.nth(0)).toContainText('23:00–23:00')
+  await expect(quests.nth(0)).toContainText('Wash up')
+  await expect(quests.nth(1)).toContainText('23:55–00:00')
+  await expect(quests.nth(1)).toContainText('Sleep')
+
+  // Switch to yesterday in the 7-day cadence and backfill a completed lever
+  const cadenceDays = page.locator('.cadence-day')
+  await expect(cadenceDays).toHaveCount(7)
+  await expect(cadenceDays.nth(6)).toHaveAttribute('aria-pressed', 'true')
+
+  const yesterdayButton = cadenceDays.nth(5)
+  await yesterdayButton.click()
+  await expect(yesterdayButton).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('.quests-date')).toBeVisible()
+
+  await quests.nth(0).click()
+  await expect(quests.nth(0)).toHaveAttribute('aria-pressed', 'true')
+  await expect(yesterdayButton.locator('span[data-done="true"]')).toHaveCount(1)
+
+  // Return to today via the Today pill and verify today's state is still untouched
+  await page.locator('.quests-today').click()
+  await expect(cadenceDays.nth(6)).toHaveAttribute('aria-pressed', 'true')
+  await expect(quests.nth(0)).toHaveAttribute('aria-pressed', 'false')
+
+  // Reload and confirm yesterday's backfilled record persisted
+  await page.reload()
+  await expect(page.locator('.cadence-day').nth(5).locator('span[data-done="true"]')).toHaveCount(1)
+})
