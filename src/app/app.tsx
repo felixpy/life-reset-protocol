@@ -8,6 +8,8 @@ import {
   createSession,
   hasEntries,
   localDay,
+  removeArchive,
+  sortLevers,
   toggleLever,
   writeNote,
   type Session,
@@ -87,8 +89,18 @@ export function App() {
     mutate((session) => writeNote(session, id, text))
   }
 
+  function setSheetEditing(next: boolean) {
+    if (editingSheet && !next && current && current.levers.length > 1) {
+      const sorted = sortLevers(current.levers)
+      if (sorted.some((item, index) => item.id !== current.levers[index]?.id)) {
+        mutate((session) => changeLevers(session, sortLevers(session.levers), dayKey))
+      }
+    }
+    setEditingSheet(next)
+  }
+
   function printSheet() {
-    flushSync(() => setEditingSheet(false))
+    flushSync(() => setSheetEditing(false))
     window.print()
   }
 
@@ -114,6 +126,12 @@ export function App() {
         navigate({ act: 'protocol', phase: next.current?.cursor.phase ?? 'morning' })
       }}
       showArchive={(session) => navigate({ act: 'game', archiveId: session.id })}
+      deleteArchive={(id) => {
+        updateWorkspace((previous) => removeArchive(previous, id))
+        if (archiveId === id) {
+          navigate({ act: 'game' })
+        }
+      }}
       notify={(message, error) => setNotice({ message, error })}
     />
   )
@@ -137,7 +155,7 @@ export function App() {
                 type="button"
                 className="pill pill--outline small"
                 aria-pressed={editingSheet}
-                onClick={() => setEditingSheet((value) => !value)}
+                onClick={() => setSheetEditing(!editingSheet)}
               >
                 <Pencil size={14} /> {editingSheet ? m.ui.done : m.ui.edit}
               </button>
@@ -210,7 +228,7 @@ export function App() {
               labels={visual.game}
               locale={locales[locale].tag}
               editing={editingSheet}
-              setEditing={setEditingSheet}
+              setEditing={setSheetEditing}
               printSheet={printSheet}
               session={sheet}
               isSample={isSample}
@@ -219,7 +237,7 @@ export function App() {
               note={note}
               levers={(items) => mutate((session) => changeLevers(session, items, dayKey))}
               rules={(rules) => mutate((session) => ({ ...session, rules }))}
-              toggle={(id) => mutate((session) => toggleLever(session, id, dayKey))}
+              toggle={(id, date) => mutate((session) => toggleLever(session, id, date))}
             />
           )}
         </Suspense>

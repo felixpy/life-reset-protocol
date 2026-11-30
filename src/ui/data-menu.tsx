@@ -9,7 +9,11 @@ const loadDialog = () => import('./dialog')
 const Sheet = lazy(() => loadDialog().then((mod) => ({ default: mod.Sheet })))
 const ConfirmDialog = lazy(() => loadDialog().then((mod) => ({ default: mod.ConfirmDialog })))
 
-type PendingAction = { kind: 'reset' } | { kind: 'restore'; next: Workspace } | null
+type PendingAction =
+  | { kind: 'reset' }
+  | { kind: 'restore'; next: Workspace }
+  | { kind: 'deleteArchive'; session: Session }
+  | null
 
 export function DataMenu({
   workspace,
@@ -19,6 +23,7 @@ export function DataMenu({
   reset,
   restore,
   showArchive,
+  deleteArchive,
   notify,
 }: {
   workspace: Workspace
@@ -28,6 +33,7 @@ export function DataMenu({
   reset: () => void
   restore: (value: Workspace) => void
   showArchive: (session: Session) => void
+  deleteArchive: (id: string) => void
   notify: (message: string, error?: boolean) => void
 }) {
   const [open, setOpen] = useState(false)
@@ -137,21 +143,34 @@ export function DataMenu({
             {workspace.archives.length > 0 && (
               <div className="archives">
                 <h2 className="meta">
-                  <Archive size={16} />
+                  <Archive size={17} />
                   {m.ui.archive}
                 </h2>
                 {workspace.archives.map((entry) => (
-                  <button
-                    type="button"
-                    key={entry.id}
-                    onClick={() => {
-                      setOpen(false)
-                      showArchive(entry)
-                    }}
-                  >
-                    <time dateTime={entry.startedOn}>{entry.startedOn}</time>
-                    <span>{entry.notes.vision || entry.notes.yearGoal || m.ui.gameSheet}</span>
-                  </button>
+                  <div className="archive-item" key={entry.id}>
+                    <button
+                      type="button"
+                      className="archive-open"
+                      onClick={() => {
+                        setOpen(false)
+                        showArchive(entry)
+                      }}
+                    >
+                      <time dateTime={entry.startedOn}>{entry.startedOn}</time>
+                      <span>{entry.notes.vision || entry.notes.yearGoal || m.ui.gameSheet}</span>
+                    </button>
+                    <button
+                      type="button"
+                      className="archive-delete"
+                      aria-label={`${m.ui.deleteArchive}: ${entry.startedOn}`}
+                      onClick={() => {
+                        setOpen(false)
+                        setPending({ kind: 'deleteArchive', session: entry })
+                      }}
+                    >
+                      <Trash2 size={14} />
+                    </button>
+                  </div>
                 ))}
               </div>
             )}
@@ -162,17 +181,31 @@ export function DataMenu({
         <Suspense fallback={null}>
           <ConfirmDialog
             open={Boolean(pending)}
-            title={pending.kind === 'reset' ? m.ui.newSession : m.ui.restore}
-            description={pending.kind === 'reset' ? m.ui.resetConfirm : m.ui.restoreConfirm}
+            title={
+              pending.kind === 'reset'
+                ? m.ui.newSession
+                : pending.kind === 'deleteArchive'
+                  ? m.ui.deleteArchive
+                  : m.ui.restore
+            }
+            description={
+              pending.kind === 'reset'
+                ? m.ui.resetConfirm
+                : pending.kind === 'deleteArchive'
+                  ? m.ui.deleteArchiveConfirm
+                  : m.ui.restoreConfirm
+            }
             cancelLabel={m.ui.cancel}
             confirmLabel={m.ui.confirm}
-            destructive={pending.kind === 'reset'}
+            destructive={pending.kind === 'reset' || pending.kind === 'deleteArchive'}
             onCancel={() => setPending(null)}
             onConfirm={() => {
               const action = pending
               setPending(null)
               if (action.kind === 'reset') {
                 reset()
+              } else if (action.kind === 'deleteArchive') {
+                deleteArchive(action.session.id)
               } else {
                 restore(action.next)
                 notify(m.ui.importSuccess)

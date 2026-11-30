@@ -300,7 +300,7 @@
 .language-list button,
 .data-actions button,
 .data-actions a,
-.archives button {
+.archives .archive-open {
   background: transparent;
   padding: 10px 12px;
   border-radius: 7px;
@@ -315,21 +315,13 @@
 .language-list button[aria-pressed='true'],
 .data-actions button:hover,
 .data-actions a:hover,
-.archives button:hover {
+.archives .archive-open:hover {
   background: #fff1;
 }
 .data-actions .data-reset {
   border-top: 1px solid var(--rule-dark);
   border-radius: 0 0 7px 7px;
   color: var(--signal-light);
-}
-@media (min-width: 768px) {
-  .data-actions button,
-  .data-actions a {
-    min-height: 30px;
-    padding: 4px 8px;
-    font-size: 13px;
-  }
 }
 .language-list .meta {
   min-width: 25px;
@@ -343,28 +335,74 @@
   margin-left: auto;
 }
 .archives {
-  margin-top: 10px;
-  border-top: 1px solid #30333b;
-  padding: 12px 6px 3px;
+  margin-top: 8px;
+  border-top: 1px solid var(--rule-dark);
+  padding-top: 8px;
 }
 .archives h2 {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 12px;
+  padding: 4px 12px;
+  color: #b3b7c0;
 }
-.archives .subtle {
-  color: #a7acb5;
-  margin-block: 6px;
+.archive-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }
-.archives button time {
+.archives .archive-open {
+  flex: 1;
+  min-width: 0;
+  gap: 10px;
+}
+.archives .archive-open time {
   font: 11px var(--mono);
+  color: #a7acb5;
   white-space: nowrap;
+  flex-shrink: 0;
 }
-.archives button span {
+.archives .archive-open span {
+  min-width: 0;
   max-width: 190px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+.archive-delete {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #8b919d;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+}
+.archive-delete:hover,
+.archive-delete:focus-visible {
+  background: #e142221f;
+  color: var(--signal-light);
+}
+@media (min-width: 768px) {
+  .data-actions button,
+  .data-actions a,
+  .archives .archive-open {
+    min-height: 30px;
+    padding: 4px 8px;
+    font-size: 13px;
+  }
+  .archives h2 {
+    padding: 4px 8px;
+  }
+  .archive-delete {
+    width: 28px;
+    height: 28px;
+  }
 }
 
 /* @ui-sdk/react AlertDialog confirmation modal */
