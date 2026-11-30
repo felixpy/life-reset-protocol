@@ -3,8 +3,10 @@ import { MotionConfig } from 'motion/react'
 import { ArrowRight, Circle, CircleCheck, Download, Pencil, Printer } from 'lucide-react'
 import { Link } from '../../app/navigation'
 import {
+  dayLevers,
   localDay,
   progress,
+  sessionMetrics,
   sortLevers,
   type Lever,
   type Rule,
@@ -13,7 +15,7 @@ import {
 import type { NoteId } from '../../domain/protocol'
 import type { Messages } from '../../i18n'
 import type { VisualCopy } from '../../i18n/messages/visuals'
-import { Radar, SprintProgress, YearProgress } from './instruments'
+import { MonthProgress, Radar, YearProgress } from './instruments'
 import { LeverEditor, RuleEditor } from './editors'
 import { makeSample } from './sample'
 import './game.css'
@@ -67,9 +69,8 @@ export function Game({
   })
   const activeDate = weekly.some(({ date }) => date === selectedDate) ? selectedDate : today
   const activeProgress = progress(activeSession, activeDate)
-  const completed = weekly.reduce((total, entry) => total + entry.complete, 0)
-  const planned = weekly.reduce((total, entry) => total + entry.planned, 0)
-  const ratio = planned ? Math.round((completed * 100) / planned) : 0
+  const visibleLevers = sortLevers(dayLevers(activeSession, activeDate, today))
+  const metrics = useMemo(() => sessionMetrics(activeSession, today), [activeSession, today])
 
   useEffect(() => {
     const keydown = (event: KeyboardEvent) => {
@@ -169,10 +170,7 @@ export function Game({
                 {id === 'antiVision' && <p className="anti-floor meta">{labels.floor}</p>}
                 {id === 'yearGoal' && <YearProgress labels={labels} date={day} />}
                 {id === 'monthProject' && (
-                  <div className="sprint-line">
-                    <span className="meta">{labels.sprint}</span>
-                    <SprintProgress value={ratio} title={labels.sprint} />
-                  </div>
+                  <MonthProgress labels={labels} date={day} locale={locale} />
                 )}
               </section>
             ))}
@@ -200,29 +198,27 @@ export function Game({
             </div>
             {canEdit ? (
               <LeverEditor items={activeSession?.levers ?? []} onChange={levers} m={m} />
-            ) : activeSession?.levers.some(({ action }) => action.trim()) ? (
+            ) : visibleLevers.length > 0 ? (
               <ul>
-                {sortLevers(activeSession.levers.filter(({ action }) => action.trim())).map(
-                  ({ id, action, start, end }) => {
-                    const complete = activeProgress.completed.includes(id)
-                    const Icon = complete ? CircleCheck : Circle
-                    return (
-                      <li key={id}>
-                        <button
-                          type="button"
-                          className="quest-line"
-                          disabled={Boolean(preview)}
-                          aria-pressed={complete}
-                          onClick={() => toggle(id, activeDate)}
-                        >
-                          <Icon size={17} />
-                          <span className="meta">{[start, end].filter(Boolean).join('–')}</span>
-                          <span>{action}</span>
-                        </button>
-                      </li>
-                    )
-                  },
-                )}
+                {visibleLevers.map(({ id, action, start, end }) => {
+                  const complete = activeProgress.completed.includes(id)
+                  const Icon = complete ? CircleCheck : Circle
+                  return (
+                    <li key={id}>
+                      <button
+                        type="button"
+                        className="quest-line"
+                        disabled={Boolean(preview)}
+                        aria-pressed={complete}
+                        onClick={() => toggle(id, activeDate)}
+                      >
+                        <Icon size={17} />
+                        <span className="meta">{[start, end].filter(Boolean).join('–')}</span>
+                        <span>{action}</span>
+                      </button>
+                    </li>
+                  )
+                })}
               </ul>
             ) : (
               <p className="subtle">{m.ui.noLevers}</p>
@@ -248,11 +244,11 @@ export function Game({
           )}
         </div>
         <aside className="game-aside">
-          <Radar labels={labels} title={m.ui.radar} ratio={ratio} />
+          <Radar labels={labels} title={m.ui.radar} metrics={metrics} date={day} locale={locale} />
           <section className="dark-card cadence">
             <div className="section-line">
               <h2 className="meta">{m.ui.cadence}</h2>
-              <strong>{ratio}%</strong>
+              <strong>{metrics.recent7Ratio}%</strong>
             </div>
             <ol>
               {weekly.map(({ date, planned: amount, complete }) => (
