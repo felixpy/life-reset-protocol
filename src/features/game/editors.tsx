@@ -1,7 +1,7 @@
-import { TimeInput } from '@ui-sdk/react/time-input'
 import { Plus, Trash2 } from 'lucide-react'
 import type { Lever, Rule } from '../../domain/session'
 import type { Messages } from '../../i18n'
+import { TimePicker } from '../../ui/time-picker'
 import './editors.css'
 
 export function LeverEditor({
@@ -21,22 +21,18 @@ export function LeverEditor({
       {items.map((item, index) => (
         <div className="lever-editor" key={item.id}>
           <div className="lever-times">
-            <TimeInput
-              className="time-input"
-              aria-label={`${m.ui.startTime} ${index + 1}`}
-              hourCycle={24}
-              granularity="minute"
-              value={item.start || null}
-              onValueChange={(next) => update(item.id, { start: next ?? '' })}
+            <TimePicker
+              ariaLabel={`${m.ui.startTime} ${index + 1}`}
+              clearLabel={m.ui.close}
+              value={item.start}
+              onChange={(start) => update(item.id, { start })}
             />
             <span aria-hidden="true">–</span>
-            <TimeInput
-              className="time-input"
-              aria-label={`${m.ui.endTime} ${index + 1}`}
-              hourCycle={24}
-              granularity="minute"
-              value={item.end || null}
-              onValueChange={(next) => update(item.id, { end: next ?? '' })}
+            <TimePicker
+              ariaLabel={`${m.ui.endTime} ${index + 1}`}
+              clearLabel={m.ui.close}
+              value={item.end}
+              onChange={(end) => update(item.id, { end })}
             />
           </div>
           <div className="editor-field">

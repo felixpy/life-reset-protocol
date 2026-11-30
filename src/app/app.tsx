@@ -1,7 +1,7 @@
 import { Suspense, lazy, useEffect, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { Download, Pencil } from 'lucide-react'
-import { navigate, useRoute, type Route } from './navigation'
+import { navigate, replaceUrlLocale, useRoute, useUrlLocale, type Route } from './navigation'
 import { useSeo } from './seo'
 import {
   changeLevers,
@@ -29,11 +29,13 @@ const Game = lazy(() => import('../features/game/game').then((mod) => ({ default
 
 export function App() {
   const { workspace, status } = useWorkspace()
-  const { locale, current } = workspace
+  const { current } = workspace
+  const urlLocale = useUrlLocale()
+  const locale = urlLocale ?? workspace.locale
   const m = useMessages(locale)
   const visual = getVisuals(locale)
   const route = useRoute()
-  useSeo(route, locale, m)
+  useSeo(route, locale, urlLocale, m)
   const [notice, setNotice] = useState<{ message: string; error?: boolean } | null>(null)
   const [day, setDay] = useState(() => new Date())
   const [editingSheet, setEditingSheet] = useState(false)
@@ -121,7 +123,10 @@ export function App() {
       resume={resume}
       m={m}
       locale={locale}
-      setLocale={(selection) => updateWorkspace((previous) => ({ ...previous, locale: selection }))}
+      setLocale={(selection) => {
+        replaceUrlLocale(selection)
+        updateWorkspace((previous) => ({ ...previous, locale: selection }))
+      }}
       mode={mode}
       extras={dataMenu}
       pageTools={
