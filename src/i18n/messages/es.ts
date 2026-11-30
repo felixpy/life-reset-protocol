@@ -61,6 +61,8 @@ export const es: Messages = {
     backup: 'Copia de seguridad JSON',
     restore: 'Restaurar JSON',
     archive: 'Sesiones anteriores',
+    deleteArchive: 'Eliminar sesión anterior',
+    deleteArchiveConfirm: '¿Eliminar permanentemente esta sesión anterior de este dispositivo?',
     newSession: 'Iniciar una nueva sesión',
     resetConfirm: '¿Archivar esta sesión y empezar de cero?',
     restoreConfirm: '¿Sustituir el espacio local por esta copia?',

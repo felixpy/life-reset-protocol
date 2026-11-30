@@ -61,6 +61,8 @@ export const fr: Messages = {
     backup: 'Sauvegarde JSON',
     restore: 'Restaurer un fichier JSON',
     archive: 'Sessions précédentes',
+    deleteArchive: 'Supprimer la session précédente',
+    deleteArchiveConfirm: 'Supprimer définitivement cette session précédente de cet appareil ?',
     newSession: 'Commencer une nouvelle session',
     resetConfirm: 'Archiver cette session et repartir d’un espace vierge ?',
     restoreConfirm: 'Remplacer les données locales par cette sauvegarde ?',

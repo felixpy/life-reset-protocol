@@ -60,6 +60,8 @@ export const ko: Messages = {
     backup: 'JSON 백업',
     restore: 'JSON 복원',
     archive: '이전 세션',
+    deleteArchive: '이전 세션 삭제',
+    deleteArchiveConfirm: '이 이전 세션을 기기에서 영구적으로 삭제할까요?',
     newSession: '새 세션 시작',
     resetConfirm: '이 세션을 보관하고 빈 공간에서 시작할까요?',
     restoreConfirm: '이 백업으로 기기에 저장된 데이터를 바꿀까요?',

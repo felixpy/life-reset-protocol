@@ -1,5 +1,5 @@
 import { interrupts } from './protocol'
-import { localDay, type Session, type Workspace } from './session'
+import { localDay, sortLevers, type Session, type Workspace } from './session'
 import type { Messages } from '../i18n'
 import { source } from '../ui/paths'
 
@@ -89,7 +89,7 @@ export function exportCalendar(questions: string[], offset: number) {
 type Block = { title: string; value: string }
 export function sheetBlocks(m: Messages, session: Session | null): Block[] {
   const notes = session?.notes ?? {}
-  const levers = session?.levers.filter(({ action }) => action.trim()) ?? []
+  const levers = sortLevers(session?.levers.filter(({ action }) => action.trim()) ?? [])
   const rules = session?.rules.filter(({ text }) => text.trim()) ?? []
   return [
     ...(['vision', 'antiVision', 'yearGoal', 'monthProject'] as const).map((key, index) => ({

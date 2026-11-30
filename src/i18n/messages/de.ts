@@ -61,6 +61,8 @@ export const de: Messages = {
     backup: 'JSON-Sicherung erstellen',
     restore: 'JSON-Sicherung einspielen',
     archive: 'Frühere Sitzungen',
+    deleteArchive: 'Frühere Sitzung löschen',
+    deleteArchiveConfirm: 'Diese frühere Sitzung dauerhaft von diesem Gerät löschen?',
     newSession: 'Neue Sitzung beginnen',
     resetConfirm: 'Diese Sitzung archivieren und neu anfangen?',
     restoreConfirm: 'Die lokalen Daten durch diese Sicherung ersetzen?',
