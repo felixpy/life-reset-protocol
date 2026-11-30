@@ -154,6 +154,9 @@
   gap: 12px;
   padding: 16px;
 }
+.quests > .section-line {
+  min-height: 22px;
+}
 .quests ul {
   display: grid;
   gap: 8px;
@@ -168,11 +171,13 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 2px 4px 2px 8px;
+  height: 22px;
+  padding: 0 3px 0 8px;
   border-radius: 99px;
   border: 1px solid #303540;
   background: #1b1f27;
   color: #d7d9dc;
+  line-height: 1;
 }
 .quests-today {
   padding: 2px 7px;
