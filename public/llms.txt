@@ -1,23 +1,32 @@
 # One-Day Reset
 
-> A private, local-first web workbench that turns Dan Koe's essay "How to fix your entire life in 1 day" into five interactive mental models, a three-phase one-day reflection protocol, and a six-part Life Game Sheet. Available in English, Simplified Chinese, Japanese, Spanish, French, German, and Korean. All personal notes remain in local browser storage with JSON, Markdown, .ics calendar, and poster exports.
+> A private, local-first life reset protocol and reflection workbench that turns Dan Koe's essay "How to fix your entire life in 1 day" into five interactive mental models, 14 self-reflection prompts, daytime pattern interrupts with .ics calendar reminders, and a six-part Life Game Sheet. Available in 7 languages with dedicated localized URLs. All personal notes remain in local browser storage with JSON, Markdown, .ics, and poster exports.
 
 ## Core Pages
 
-- [Home](https://oneday-protocol.pages.dev/): Overview of the three-act reset system and quick start.
-- [Act III: Sample Life Game Sheet](https://oneday-protocol.pages.dev/game/sample): Read-only example of a completed six-part Life Game Sheet.
+- [Home (English)](https://oneday-protocol.pages.dev/): Overview of the three-act life reset protocol and quick start.
+- [Act III: Sample Life Game Sheet](https://oneday-protocol.pages.dev/game/sample): Read-only template of a completed six-part Life Game Sheet.
 - [Act III: Personal Life Game Sheet](https://oneday-protocol.pages.dev/game): Interactive workspace for vision, anti-vision, 1-year mission, 1-month project, daily levers, and rules.
 
-## Act I — Five Mental Models
+## Act I — Five Interactive Mental Models
 
-- [Identity vs. Action](https://oneday-protocol.pages.dev/mind/identity): Why lasting change follows identity shifts rather than willpower alone.
+- [Identity Before Action](https://oneday-protocol.pages.dev/mind/identity): Why lasting habit change depends on identity shift rather than willpower alone.
 - [Hidden Motives](https://oneday-protocol.pages.dev/mind/motives): Teleological model of unconscious goals behind procrastination and comfort habits.
-- [The Identity Loop](https://oneday-protocol.pages.dev/mind/identity-loop): How self-reinforcing behavioral loops form and where to intervene.
-- [Ego Development Stages](https://oneday-protocol.pages.dev/mind/ego-stages): Nine stages of ego development from impulsive survival to integrated self-authorship.
+- [The Identity Loop](https://oneday-protocol.pages.dev/mind/identity-loop): How self-reinforcing behavioral loops form and where to break the cycle.
+- [Ego Development Stages](https://oneday-protocol.pages.dev/mind/ego-stages): Nine stages of adult ego development from survival compliance to integrated self-authorship.
 - [Cybernetic Feedback](https://oneday-protocol.pages.dev/mind/feedback): Steering toward a goal vector through rapid sense-and-adjust cycles.
 
-## Act II — One-Day Protocol
+## Act II — One-Day Reflection Protocol
 
-- [Morning Excavation](https://oneday-protocol.pages.dev/protocol/morning): 14 structured writing prompts to surface dissatisfaction, anti-vision, and identity direction.
-- [Daytime Pattern Interrupts](https://oneday-protocol.pages.dev/protocol/daytime): Six scheduled check-in prompts with exportable `.ics` calendar reminders and walk prompts.
-- [Evening Synthesis](https://oneday-protocol.pages.dev/protocol/evening): Distill insights into core tension, vision, anti-vision, yearly/monthly lenses, and up to three daily levers.
+- [Morning Excavation](https://oneday-protocol.pages.dev/protocol/morning): 14 guided self-reflection prompts to surface dissatisfaction, anti-vision, and future identity.
+- [Daytime Pattern Interrupts](https://oneday-protocol.pages.dev/protocol/daytime): Six timed check-in prompts with exportable `.ics` calendar reminders and walk questions.
+- [Evening Synthesis](https://oneday-protocol.pages.dev/protocol/evening): Anti-vision worksheet and synthesis into core enemy, vision, 1-year mission, 1-month project, and daily levers.
+
+## Multilingual Editions
+
+- [简体中文 (Simplified Chinese)](https://oneday-protocol.pages.dev/zh): 一日重启人生协议、五个心理模型与人生游戏表。
+- [日本語 (Japanese)](https://oneday-protocol.pages.dev/ja): 一日で人生を作り直すリフレクションプロトコル。
+- [Español (Spanish)](https://oneday-protocol.pages.dev/es): Protocolo de reinicio en un día y modelos mentales interactivos.
+- [Français (French)](https://oneday-protocol.pages.dev/fr): Protocole de réinitialisation en un jour et modèles mentaux interactifs.
+- [Deutsch (German)](https://oneday-protocol.pages.dev/de): Ein-Tages-Reset-Protokoll und interaktive Denkmodelle.
+- [한국어 (Korean)](https://oneday-protocol.pages.dev/ko): 하루 인생 리셋 프로토콜과 인터랙티브 멘탈 모델.
