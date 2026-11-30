@@ -212,3 +212,58 @@ test('the restored diagram and game interactions work in both layouts', async ({
   await page.getByRole('dialog').getByRole('link', { name: 'Sample' }).click()
   await expect(page.getByText('Sample session')).toBeVisible()
 })
+
+test('mobile inputs and textareas stay at least 16px to prevent iOS auto-zoom', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'mobile', 'Mobile-only iOS auto-zoom guard')
+
+  const routes = [
+    '/mind/identity',
+    '/protocol/morning',
+    '/protocol/daytime',
+    '/protocol/evening',
+    '/game',
+  ]
+  for (const path of routes) {
+    await page.goto(path)
+    if (path === '/protocol/evening') {
+      await page.getByRole('button', { name: 'Add time block' }).click()
+    }
+    if (path === '/game') {
+      await page
+        .getByRole('button', { name: 'Edit sheet' })
+        .filter({ visible: true })
+        .first()
+        .click()
+      await page.getByRole('button', { name: 'Add time block' }).click()
+    }
+    await page
+      .locator('input:not([type="file"]):not([hidden]), textarea, select')
+      .first()
+      .waitFor({ state: 'visible' })
+    const sizes = await page.evaluate(() =>
+      Array.from(
+        document.querySelectorAll<HTMLElement>(
+          'input:not([type="file"]):not([hidden]), textarea, select',
+        ),
+      )
+        .filter((el) => el.getBoundingClientRect().width > 0)
+        .map((el) => ({
+          tag: el.tagName,
+          label: el.getAttribute('aria-label') ?? el.className,
+          fontSize: Number.parseFloat(getComputedStyle(el).fontSize),
+        })),
+    )
+    expect(sizes.length).toBeGreaterThan(0)
+    for (const control of sizes) {
+      expect(
+        control.fontSize,
+        `${path} -> ${control.tag} (${control.label})`,
+      ).toBeGreaterThanOrEqual(16)
+    }
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+    ).toBe(true)
+  }
+})

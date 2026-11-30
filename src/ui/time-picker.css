@@ -162,3 +162,16 @@
   color: #fff;
   font-weight: 600;
 }
+
+@media (pointer: coarse), (max-width: 767px) {
+  .time-picker {
+    height: 38px;
+  }
+  .time-picker-input {
+    font-size: 16px;
+  }
+  .time-picker-input [role='spinbutton'],
+  .time-picker-input input {
+    padding: 2px 3px;
+  }
+}
