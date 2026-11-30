@@ -363,5 +363,7 @@ export const de: Messages = {
       'Ohne Handy spazieren gehen.',
     ],
     demoRules: ['Meinen Schlaf schützen.', 'Sonntagnachmittage für die Familie freihalten.'],
+    demoIdentity: 'Ich bin jemand, der seine Morgen schützt und zu Ende bringt, was er beginnt.',
+    demoEnemy: 'Endlose Vorbereitung',
   },
 }

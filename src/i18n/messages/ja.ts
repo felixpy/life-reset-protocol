@@ -335,5 +335,7 @@ export const ja: Messages = {
       'スマホを置いて散歩する。',
     ],
     demoRules: ['睡眠を守る。', '日曜の午後は家族のために空ける。'],
+    demoIdentity: '私は朝の時間を守り、書き始めたことを最後まで仕上げる人だ。',
+    demoEnemy: '終わらない準備',
   },
 }
