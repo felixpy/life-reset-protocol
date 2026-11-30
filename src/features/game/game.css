@@ -106,8 +106,8 @@
 .game-card--antiVision {
   min-height: 158px;
 }
-.game-card--vision > p:not(.identity-statement),
-.game-card--antiVision > p:not(.anti-floor) {
+.game-card--vision .game-card-copy,
+.game-card--antiVision .game-card-copy {
   color: var(--ink-dark-primary);
   font: 400 14px/1.58 var(--body);
 }
@@ -138,8 +138,11 @@
 .game-card--monthProject .meta {
   color: var(--accent);
 }
-.game-card > p {
+.game-card-copy,
+.game-card .identity-statement {
   white-space: pre-wrap;
+}
+.game-card-copy {
   font: 24px/1.25 var(--display);
 }
 .game-card .identity-statement {
@@ -209,8 +212,12 @@
 .quest-line:hover:not(:disabled) svg {
   color: var(--accent);
 }
-.quest-line > span:last-child {
+.quest-action {
   white-space: pre-wrap;
+}
+.quest-action,
+.quests .editor-field textarea {
+  font: 400 15px/1.6 var(--body);
 }
 .radar-graphic {
   display: grid;
@@ -477,9 +484,12 @@
   gap: 10px;
   padding-block: 9px;
   border-top: 1px solid var(--rule);
-  font-size: 13px;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+.game-rules li,
+.game-rules .editor-field textarea {
+  font: 400 13px/1.6 var(--body);
 }
 .game-actions {
   display: flex;
@@ -518,7 +528,7 @@
     min-height: 81px;
     padding: 11px;
   }
-  .game-card > p {
+  .game-card-copy {
     font-size: 20px;
   }
   .game-card-header > span {
@@ -527,8 +537,8 @@
   .game-card .meta {
     font-size: 9px;
   }
-  .game-card--vision > p:not(.identity-statement),
-  .game-card--antiVision > p:not(.anti-floor) {
+  .game-card--vision .game-card-copy,
+  .game-card--antiVision .game-card-copy {
     font-size: 13px;
   }
   .game-card .identity-statement {
@@ -560,12 +570,45 @@
   .quest-line {
     min-height: 42px;
     gap: 7px;
+  }
+  .quest-action {
     font-size: 12px;
   }
   .quests,
   .cadence,
   .game-rules {
     padding: 11px;
+  }
+}
+@media (pointer: coarse), (max-width: 767px) {
+  :is(.game-card--vision, .game-card--antiVision) .game-card-editor {
+    --editor-scale: 0.875;
+  }
+  .quests .editor-field {
+    --editor-scale: 0.9375;
+  }
+  .game-rules .editor-field {
+    --editor-scale: 0.8125;
+  }
+  :is(.game-card--vision, .game-card--antiVision) .game-card-editor,
+  :is(.quests, .game-rules) .editor-field {
+    overflow: clip;
+    overflow-clip-margin: 6px;
+  }
+  :is(.game-card--vision, .game-card--antiVision) .game-card-editor textarea,
+  :is(.quests, .game-rules) .editor-field textarea {
+    font-size: 16px;
+    width: calc(100% / var(--editor-scale));
+    transform: scale(var(--editor-scale));
+    transform-origin: left center;
+  }
+}
+@media (max-width: 767px) {
+  :is(.game-card--vision, .game-card--antiVision) .game-card-editor {
+    --editor-scale: 0.8125;
+  }
+  .quests .editor-field {
+    --editor-scale: 0.75;
   }
 }
 @media print {
