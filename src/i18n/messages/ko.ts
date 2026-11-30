@@ -339,5 +339,7 @@ export const ko: Messages = {
       '휴대폰을 두고 산책한다.',
     ],
     demoRules: ['수면 시간을 지킨다.', '일요일 오후는 가족을 위해 비워 둔다.'],
+    demoIdentity: '나는 아침 시간을 지키고 시작한 글을 끝까지 완성하는 사람이다.',
+    demoEnemy: '끝없는 준비',
   },
 }

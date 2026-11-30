@@ -351,5 +351,7 @@ export const en = {
       'Take a walk without my phone.',
     ],
     demoRules: ['Protect my sleep.', 'Keep Sunday afternoons free for family.'],
+    demoIdentity: 'I am someone who protects my mornings and finishes what I start.',
+    demoEnemy: 'Endless preparation',
   },
 }

@@ -14,7 +14,14 @@ export function makeSample(m: Messages, now: Date): Session {
   const history = [1, 2, 0, 2, 1, 2, 2, 1, 0, 2, 2, 2, 3, 2, 3, 1, 3, 2, 2]
   return {
     ...result,
-    notes: { vision, antiVision, yearGoal, monthProject },
+    notes: {
+      vision,
+      antiVision,
+      yearGoal,
+      monthProject,
+      identityStatement: m.game.demoIdentity,
+      enemy: m.game.demoEnemy,
+    },
     levers,
     rules: m.game.demoRules.map((text) => ({ id: crypto.randomUUID(), text })),
     attendance: Object.fromEntries(

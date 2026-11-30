@@ -358,5 +358,7 @@ export const es: Messages = {
       'Cuidar mis horas de sueño.',
       'Dejar libres los domingos por la tarde para mi familia.',
     ],
+    demoIdentity: 'Soy alguien que protege sus mañanas y termina lo que empieza.',
+    demoEnemy: 'La preparación interminable',
   },
 }

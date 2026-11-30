@@ -320,5 +320,7 @@ export const zh: Messages = {
       '不带手机出门走一圈。',
     ],
     demoRules: ['保证睡眠。', '周日下午留给家人。'],
+    demoIdentity: '我是那种会守住清晨、把想做的事真正写完的人。',
+    demoEnemy: '无休止的准备',
   },
 }

@@ -365,5 +365,7 @@ export const fr: Messages = {
       'Aller marcher sans téléphone.',
     ],
     demoRules: ['Protéger mon sommeil.', 'Garder le dimanche après-midi pour ma famille.'],
+    demoIdentity: 'Je suis quelqu’un qui protège ses matins et achève ce qu’il commence.',
+    demoEnemy: 'La préparation sans fin',
   },
 }
