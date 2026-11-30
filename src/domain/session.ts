@@ -16,6 +16,7 @@ export type Rule = {
 export type AttendanceEntry = {
   planned: string[]
   completed: string[]
+  items?: Lever[]
 }
 
 export type Session = {
@@ -78,6 +79,15 @@ function uniqueIds(items: { id: string }[]) {
   return new Set(items.map(({ id }) => id)).size === items.length
 }
 
+function parseLever(item: unknown): Lever {
+  assert(isRecord(item), 'Invalid lever')
+  assert(isUuid(item.id), 'Invalid lever id')
+  assert(isText(item.action), 'Invalid lever action')
+  assert(isTime(item.start), 'Invalid lever start')
+  assert(isTime(item.end), 'Invalid lever end')
+  return { id: item.id, action: item.action, start: item.start, end: item.end }
+}
+
 function parseSession(value: unknown): Session {
   assert(isRecord(value), 'Invalid session')
   assert(isUuid(value.id), 'Invalid session id')
@@ -94,14 +104,7 @@ function parseSession(value: unknown): Session {
   }
 
   assert(Array.isArray(value.levers) && value.levers.length <= 3, 'Invalid levers')
-  const levers: Lever[] = value.levers.map((item) => {
-    assert(isRecord(item), 'Invalid lever')
-    assert(isUuid(item.id), 'Invalid lever id')
-    assert(isText(item.action), 'Invalid lever action')
-    assert(isTime(item.start), 'Invalid lever start')
-    assert(isTime(item.end), 'Invalid lever end')
-    return { id: item.id, action: item.action, start: item.start, end: item.end }
-  })
+  const levers: Lever[] = value.levers.map(parseLever)
   assert(uniqueIds(levers), 'Duplicate lever ids')
 
   assert(Array.isArray(value.rules) && value.rules.length <= 30, 'Invalid rules')
@@ -136,7 +139,13 @@ function parseSession(value: unknown): Session {
       completed.every((id) => planned.includes(id)),
       'Completed lever not in planned',
     )
-    attendance[dateKey] = { planned, completed }
+    let items: Lever[] | undefined
+    if (entry.items !== undefined) {
+      assert(Array.isArray(entry.items) && entry.items.length <= 3, 'Invalid attendance items')
+      items = entry.items.map(parseLever)
+      assert(uniqueIds(items), 'Duplicate attendance lever ids')
+    }
+    attendance[dateKey] = items ? { planned, completed, items } : { planned, completed }
   }
 
   assert(isRecord(value.cursor), 'Invalid cursor')
@@ -171,6 +180,86 @@ function parseSession(value: unknown): Session {
       prompt: value.cursor.prompt as PromptId,
     },
     egoStage,
+  }
+}
+
+export type SessionMetrics = {
+  elapsedDays: number
+  recent7Ratio: number
+  overallRatio: number
+  score: number
+  visionFilled: number
+  visionClarity: number
+  hasYearGoal: boolean
+  hasMonthProject: boolean
+}
+
+const DAY_MS = 86_400_000
+
+function dayNumber(iso: string) {
+  const [y, m, d] = iso.split('-').map(Number)
+  return Math.floor(Date.UTC(y, m - 1, d) / DAY_MS)
+}
+
+export function sessionMetrics(session: Session | null, today: string): SessionMetrics {
+  if (!session) {
+    return {
+      elapsedDays: 0,
+      recent7Ratio: 0,
+      overallRatio: 0,
+      score: 0,
+      visionFilled: 0,
+      visionClarity: 0,
+      hasYearGoal: false,
+      hasMonthProject: false,
+    }
+  }
+
+  const todayNum = dayNumber(today)
+  let startNum = Math.min(dayNumber(session.startedOn), todayNum)
+  const logged: Array<{ num: number; rate: number }> = []
+
+  for (const [date, entry] of Object.entries(session.attendance)) {
+    if (!isDay(date)) continue
+    const num = dayNumber(date)
+    if (num > todayNum) continue
+    if (num < startNum) startNum = num
+    const rate =
+      entry.planned.length > 0 ? Math.min(1, entry.completed.length / entry.planned.length) : 0
+    logged.push({ num, rate })
+  }
+
+  const elapsedDays = Math.max(1, todayNum - startNum + 1)
+  const recent7Start = Math.max(startNum, todayNum - 6)
+  const recent7Days = todayNum - recent7Start + 1
+
+  let overallSum = 0
+  let recent7Sum = 0
+  for (const { num, rate } of logged) {
+    if (num >= startNum) overallSum += rate
+    if (num >= recent7Start) recent7Sum += rate
+  }
+
+  const overallAvg = overallSum / elapsedDays
+  const recent7Avg = recent7Sum / recent7Days
+
+  const pillars = [
+    Boolean(session.notes.vision?.trim()),
+    Boolean(session.notes.antiVision?.trim()),
+    Boolean(session.notes.identityStatement?.trim()),
+    session.rules.some(({ text }) => text.trim()),
+  ]
+  const visionFilled = pillars.filter(Boolean).length
+
+  return {
+    elapsedDays,
+    recent7Ratio: Math.round(recent7Avg * 100),
+    overallRatio: Math.round(overallAvg * 100),
+    score: Math.round((0.7 * recent7Avg + 0.3 * overallAvg) * 100),
+    visionFilled,
+    visionClarity: Math.round((visionFilled / pillars.length) * 100),
+    hasYearGoal: Boolean(session.notes.yearGoal?.trim()),
+    hasMonthProject: Boolean(session.notes.monthProject?.trim()),
   }
 }
 
@@ -249,11 +338,21 @@ export function removeArchive(workspace: Workspace, id: string): Workspace {
   return archives.length === workspace.archives.length ? workspace : { ...workspace, archives }
 }
 
+export function dayLevers(value: Session | null, date: string, today: string): Lever[] {
+  if (!value) return []
+  if (date !== today) {
+    const snapshot = value.attendance[date]?.items?.filter(({ action }) => action.trim())
+    if (snapshot && snapshot.length > 0) return snapshot
+  }
+  return value.levers.filter(({ action }) => action.trim())
+}
+
 export function changeLevers(value: Session, levers: Lever[], date: string): Session {
   const next = { ...value, levers }
   const entry = value.attendance[date]
   if (!entry) return next
-  const planned = progress({ ...next, attendance: {} }, date).planned
+  const items = levers.filter(({ action }) => action.trim()).map((item) => ({ ...item }))
+  const planned = items.map(({ id }) => id)
   return {
     ...next,
     attendance: {
@@ -261,16 +360,23 @@ export function changeLevers(value: Session, levers: Lever[], date: string): Ses
       [date]: {
         planned,
         completed: entry.completed.filter((id) => planned.includes(id)),
+        items,
       },
     },
   }
 }
 
 export function toggleLever(value: Session, id: string, date: string): Session {
-  const activeIds = value.levers
-    .filter(({ action }) => action.trim())
-    .map(({ id: leverId }) => leverId)
-  if (!activeIds.includes(id)) return value
+  const snapshot = value.attendance[date]?.items?.filter(({ action }) => action.trim())
+  const baseItems =
+    snapshot && snapshot.length > 0 ? snapshot : value.levers.filter(({ action }) => action.trim())
+  const match =
+    baseItems.find((item) => item.id === id) ??
+    value.levers.find((item) => item.id === id && item.action.trim())
+  if (!match) return value
+  const items = baseItems.some((item) => item.id === id)
+    ? baseItems.map((item) => ({ ...item }))
+    : [...baseItems.map((item) => ({ ...item })), { ...match }]
   const existing = progress(value, date)
   const planned = existing.planned.includes(id) ? existing.planned : [...existing.planned, id]
   const completed = existing.completed.includes(id)
@@ -285,7 +391,7 @@ export function toggleLever(value: Session, id: string, date: string): Session {
     ...value,
     attendance: {
       ...value.attendance,
-      [date]: { planned, completed },
+      [date]: { planned, completed, items },
     },
   }
 }

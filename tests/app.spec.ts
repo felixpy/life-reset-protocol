@@ -265,3 +265,129 @@ test('daily actions sort chronologically and 7-day cadence supports backfilling 
   await page.reload()
   await expect(page.locator('.cadence-day').nth(5).locator('span[data-done="true"]')).toHaveCount(1)
 })
+
+test('forcefield shows weighted alignment score, calendar month progress, and interactive ring hover', async ({
+  page,
+}, testInfo) => {
+  const today = new Date()
+  const dayIso = (offset: number) => {
+    const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() + offset, 12)
+    return [d.getFullYear(), d.getMonth() + 1, d.getDate()]
+      .map((part, i) => String(part).padStart(i === 0 ? 4 : 2, '0'))
+      .join('-')
+  }
+  const leverId = '44444444-4444-4444-8444-444444444444'
+  // Started 9 days ago (10 elapsed days); completed today only => 7d=1/7 (14%), all=1/10 (10%) => score=13
+  const session = {
+    version: 1,
+    locale: 'en',
+    current: {
+      id: '11111111-1111-4111-8111-111111111111',
+      startedOn: dayIso(-9),
+      notes: { vision: 'Build with clarity.', yearGoal: 'Ship 12 essays.' },
+      levers: [{ id: leverId, action: 'Deep work', start: '08:00', end: '09:00' }],
+      rules: [],
+      attendance: {
+        [dayIso(0)]: { planned: [leverId], completed: [leverId] },
+      },
+      cursor: { phase: 'morning', prompt: 'q1' },
+      egoStage: null,
+    },
+    archives: [],
+  }
+  await page.addInitScript((value) => {
+    localStorage.setItem('one-day-reset.workspace', JSON.stringify(value))
+  }, session)
+
+  const monthName = new Intl.DateTimeFormat('en', { month: 'short' }).format(today)
+  const totalMonthDays = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate()
+  const expectedMonthPct = `${Math.round((today.getDate() / totalMonthDays) * 100)}%`
+
+  await page.goto('/game')
+  await expect(page.getByRole('progressbar', { name: 'Month elapsed' })).toBeVisible()
+  await expect(page.locator('.game-card--monthProject')).toContainText(
+    `${monthName} · Month elapsed · ${expectedMonthPct}`,
+  )
+
+  const radar = page.locator('.radar')
+  await expect(radar.locator('h2')).toHaveText('Attention forcefield')
+  await expect(radar).toContainText('Alignment · 13/100')
+  await expect(radar.locator('.radar-breakdown')).toContainText('Day 10')
+
+  if (testInfo.project.name !== 'mobile') {
+    const svgBox = await radar.locator('svg').boundingBox()
+    await page.mouse.move(
+      svgBox!.x + svgBox!.width * 0.5,
+      svgBox!.y + (svgBox!.height * (170 - 76)) / 340,
+    )
+    await expect(radar.locator('.radar-breakdown')).toHaveAttribute('data-inspecting', 'month')
+    await expect(radar.locator('.radar-breakdown')).toContainText(expectedMonthPct)
+
+    await radar.locator('.radar-hit--core').hover()
+    await expect(radar.locator('.radar-breakdown')).toHaveAttribute('data-inspecting', 'daily')
+    await expect(radar.locator('.radar-breakdown')).toContainText('7d 14%')
+    await expect(radar.locator('.radar-breakdown')).toContainText('All 10%')
+  }
+})
+
+test('past days preserve a snapshot of their levers even after today levers are edited or removed', async ({
+  page,
+}) => {
+  const today = new Date()
+  const dayIso = (offset: number) => {
+    const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() + offset, 12)
+    return [d.getFullYear(), d.getMonth() + 1, d.getDate()]
+      .map((part, i) => String(part).padStart(i === 0 ? 4 : 2, '0'))
+      .join('-')
+  }
+  const oldLever = {
+    id: '55555555-5555-4555-8555-555555555555',
+    action: 'Morning run',
+    start: '07:00',
+    end: '07:30',
+  }
+  const session = {
+    version: 1,
+    locale: 'en',
+    current: {
+      id: '11111111-1111-4111-8111-111111111111',
+      startedOn: dayIso(-1),
+      notes: {},
+      levers: [oldLever],
+      rules: [],
+      attendance: {},
+      cursor: { phase: 'morning', prompt: 'q1' },
+      egoStage: null,
+    },
+    archives: [],
+  }
+  await page.addInitScript((value) => {
+    if (!localStorage.getItem('one-day-reset.workspace')) {
+      localStorage.setItem('one-day-reset.workspace', JSON.stringify(value))
+    }
+  }, session)
+
+  await page.goto('/game')
+  // Log yesterday's action to capture yesterday's snapshot
+  const cadenceDays = page.locator('.cadence-day')
+  await cadenceDays.nth(5).click()
+  await page.locator('.quest-line').first().click()
+  await expect(page.locator('.quest-line').first()).toHaveAttribute('aria-pressed', 'true')
+
+  // Return to today, edit and delete that lever, and add a new one
+  await page.locator('.quests-today').click()
+  await page.getByRole('button', { name: 'Edit sheet' }).filter({ visible: true }).first().click()
+  await page.getByRole('button', { name: 'Remove action 1' }).click()
+  await page.getByRole('button', { name: 'Add time block' }).click()
+  await page.getByRole('textbox', { name: 'Daily action 1' }).fill('Evening reading')
+  await page.getByRole('button', { name: 'Done' }).filter({ visible: true }).first().click()
+
+  await expect(page.locator('.quest-line')).toHaveCount(1)
+  await expect(page.locator('.quest-line').first()).toContainText('Evening reading')
+
+  // Switch back to yesterday: should still show the original snapshot ("Morning run") checked!
+  await cadenceDays.nth(5).click()
+  await expect(page.locator('.quest-line')).toHaveCount(1)
+  await expect(page.locator('.quest-line').first()).toContainText('Morning run')
+  await expect(page.locator('.quest-line').first()).toHaveAttribute('aria-pressed', 'true')
+})

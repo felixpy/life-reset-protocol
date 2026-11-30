@@ -218,6 +218,10 @@
 .radar {
   background: radial-gradient(circle at 50% 61%, #241613, #121418 70%);
 }
+.radar-score-max {
+  opacity: 0.65;
+  font-weight: 500;
+}
 .radar-graphic > svg {
   width: min(100%, 340px);
   display: block;
@@ -228,15 +232,34 @@
 }
 .radar-ring {
   fill: none;
-  stroke: #ffffff42;
+  stroke: #ffffff22;
 }
 .radar-ring--outer {
-  stroke: #ffffff30;
+  stroke: #ffffff1f;
   stroke-dasharray: 2 6;
 }
 .radar-ring--inner {
-  stroke: #ffffff65;
+  stroke: #ffffff2e;
   stroke-width: 1.2;
+}
+.radar-arc {
+  fill: none;
+  stroke-linecap: round;
+}
+.radar-arc--vision {
+  stroke: #d7dce466;
+  stroke-width: 1.6;
+}
+.radar-arc--year {
+  stroke: #ffffff44;
+  stroke-width: 1.5;
+}
+.radar-arc--year[data-defined='true'] {
+  stroke: #d7dce4a8;
+}
+.radar-arc--momentum {
+  stroke: var(--signal-light);
+  stroke-width: 2;
 }
 .radar-progress {
   fill: none;
@@ -247,6 +270,7 @@
 .radar-core {
   fill: var(--signal);
   stroke: #ffffff50;
+  transition: opacity 0.35s ease;
 }
 .radar-halo {
   fill: #d9381e50;
@@ -257,7 +281,7 @@
   font: 9px var(--mono);
   text-transform: uppercase;
 }
-.radar-core-label {
+.radar .radar-core-label {
   height: 100%;
   display: grid;
   place-content: center;
@@ -267,13 +291,92 @@
   font-weight: 600;
 }
 .radar-satellite {
+  fill: #ffffff88;
+}
+.radar-satellite[data-defined='true'] {
   fill: #fff;
+}
+.radar-satellite--vision {
+  fill: #d7dce4;
 }
 .radar-satellite--signal {
   fill: var(--signal);
 }
 .radar-satellite circle:first-child {
-  opacity: 0.24;
+  opacity: 0.28;
+}
+.radar-layer {
+  transition: opacity 0.2s ease;
+}
+.radar-layer[data-dimmed='true'] {
+  opacity: 0.32;
+}
+.radar-layer[data-active='true'] .radar-arc {
+  filter: drop-shadow(0 0 6px #ffffff55);
+}
+.radar-layer[data-active='true'] .radar-progress,
+.radar-layer[data-active='true'] .radar-arc--momentum {
+  filter: drop-shadow(0 0 8px #e14222aa);
+}
+.radar-layer[data-active='true'] text {
+  fill: #fff;
+  font-weight: 600;
+}
+.radar-core-fo {
+  pointer-events: none;
+}
+.radar-hit {
+  cursor: pointer;
+  outline: none;
+}
+.radar-hit--ring {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 28;
+  pointer-events: stroke;
+}
+.radar-hit--core {
+  fill: transparent;
+  pointer-events: all;
+}
+.radar-hit:focus-visible {
+  stroke: #ffffff55;
+  stroke-width: 2;
+}
+.radar-breakdown {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 29px;
+  padding-top: 10px;
+  border-top: 1px solid #ffffff12;
+  color: #9ea4b0;
+  font-variant-numeric: tabular-nums;
+}
+.radar-breakdown > span {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.radar-breakdown > span:last-child {
+  flex-shrink: 0;
+}
+.radar-breakdown .radar-inspect-title {
+  color: var(--signal-light);
+  font-weight: 600;
+}
+.radar-breakdown .radar-hint {
+  color: #6f7582;
+}
+.radar-breakdown strong {
+  color: #f4f5f6;
+  font-weight: 600;
 }
 .year-progress {
   display: grid;
@@ -300,59 +403,8 @@
   border-radius: 99px;
   transition: width 0.35s ease;
 }
-.sprint-line {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 7px;
-  margin-top: auto;
-}
-.sprint-progress {
-  width: clamp(44px, 5vw, 72px);
-  flex: none;
-  aspect-ratio: 1;
-  position: relative;
-}
-.sprint-progress svg {
-  width: 100%;
-  display: block;
-  transform: rotate(-90deg);
-}
-.sprint-progress circle {
-  fill: none;
-  stroke-width: 6;
-}
-.sprint-track {
-  stroke: #33363c;
-}
-.sprint-fill {
-  stroke: var(--signal);
-  stroke-linecap: round;
-}
-.sprint-progress > span {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-content: center;
-  text-align: center;
-  font: 600 13px var(--mono);
-}
-.sprint-progress small {
-  color: var(--signal-light);
-  font: 600 8px var(--mono);
-}
-@media (min-width: 768px) {
-  .game-card--monthProject {
-    --sprint-gauge: clamp(44px, 5vw, 72px);
-    position: relative;
-    padding-inline-end: calc(var(--sprint-gauge) + 32px);
-  }
-  .sprint-line .sprint-progress {
-    position: absolute;
-    inset-inline-end: 16px;
-    top: 50%;
-    transform: translateY(-50%);
-  }
+.year-progress-indicator--month {
+  background: linear-gradient(to right, #b83721, var(--signal-light));
 }
 .cadence ol {
   display: grid;

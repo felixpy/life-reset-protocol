@@ -11,16 +11,19 @@ export function makeSample(m: Messages, now: Date): Session {
     end: ['08:15', '13:00', '20:00'][index],
   }))
   const planned = levers.map(({ id }) => id)
+  const history = [1, 2, 0, 2, 1, 2, 2, 1, 0, 2, 2, 2, 3, 2, 3, 1, 3, 2, 2]
   return {
     ...result,
     notes: { vision, antiVision, yearGoal, monthProject },
     levers,
     rules: m.game.demoRules.map((text) => ({ id: crypto.randomUUID(), text })),
     attendance: Object.fromEntries(
-      Array.from({ length: 7 }, (_, index) => [
-        localDay(now, index - 6),
-        { planned, completed: planned.slice(0, [3, 2, 3, 1, 3, 2, 2][index]) },
-      ]),
+      history
+        .map((done, index) => [
+          localDay(now, index - (history.length - 1)),
+          { planned, completed: planned.slice(0, done), items: levers },
+        ])
+        .filter(([, entry]) => (entry as { completed: string[] }).completed.length > 0),
     ),
   }
 }
