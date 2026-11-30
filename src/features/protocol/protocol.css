@@ -429,7 +429,7 @@
   }
   .work-text {
     min-height: 270px;
-    font-size: 15px;
+    font-size: 16px;
     padding-block: 14px;
   }
   .prompt-hint {
@@ -461,9 +461,6 @@
   .checkin strong {
     font-size: 12px;
   }
-  .checkin textarea {
-    font-size: 12px;
-  }
   .protocol-rail {
     display: grid;
     border-left: 0;
@@ -481,5 +478,13 @@
   }
   .sequence-nav .pill {
     padding-inline: 12px;
+  }
+}
+@media (pointer: coarse), (max-width: 767px) {
+  .work-text,
+  .checkin textarea,
+  .walk-card textarea,
+  .synthesis-field textarea {
+    font-size: 16px;
   }
 }

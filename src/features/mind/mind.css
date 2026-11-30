@@ -158,3 +158,8 @@
     background: transparent;
   }
 }
+@media (pointer: coarse), (max-width: 767px) {
+  .field-note input {
+    font-size: 16px;
+  }
+}
