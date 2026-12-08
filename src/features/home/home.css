@@ -35,15 +35,35 @@
   content: '';
   z-index: -1;
   background:
-    linear-gradient(90deg, #0b0c0ef2 0%, #0b0c0ea8 39%, #0b0c0e14 70%),
-    linear-gradient(#0b0c0e80, transparent 25%);
+    linear-gradient(
+      90deg,
+      var(--ground-dark) 0%,
+      var(--ground-dark) 47%,
+      #0b0c0eeb 51.5%,
+      #0b0c0e8c 57%,
+      #0b0c0e24 64%,
+      transparent 73%
+    ),
+    linear-gradient(180deg, #0b0c0e66 0%, transparent 18%, transparent 78%, #0b0c0eb8 100%),
+    radial-gradient(circle at 87% 50%, #e1422224 0%, transparent 34%),
+    radial-gradient(circle at 14% 20%, #e142221a 0%, transparent 45%);
 }
 @media (width > 1440px) {
   .hero::after {
     background:
       linear-gradient(to left, var(--ground-dark), transparent min(11%, (100vw - 1440px) / 2)),
-      linear-gradient(90deg, #0b0c0ef2 0%, #0b0c0ea8 39%, #0b0c0e14 70%),
-      linear-gradient(#0b0c0e80, transparent 25%);
+      linear-gradient(
+        90deg,
+        var(--ground-dark) 0%,
+        var(--ground-dark) 47%,
+        #0b0c0eeb 51.5%,
+        #0b0c0e8c 57%,
+        #0b0c0e24 64%,
+        transparent 73%
+      ),
+      linear-gradient(180deg, #0b0c0e66 0%, transparent 18%, transparent 78%, #0b0c0eb8 100%),
+      radial-gradient(circle at 87% 50%, #e1422224 0%, transparent 34%),
+      radial-gradient(circle at 14% 20%, #e142221a 0%, transparent 45%);
   }
 }
 .hero-content {
@@ -164,7 +184,9 @@
     object-position: right center;
   }
   .hero::after {
-    background: linear-gradient(180deg, #0b0c0e77, #0b0c0e13 28%, #0b0c0e83 57%, #0b0c0e 97%);
+    background:
+      linear-gradient(180deg, #0b0c0e80, #0b0c0e14 28%, #0b0c0e8a 58%, var(--ground-dark) 97%),
+      radial-gradient(circle at 74% 34%, #e1422226 0%, transparent 46%);
   }
   .hero-content {
     justify-content: end;
