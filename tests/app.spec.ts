@@ -137,7 +137,7 @@ test('seo metadata and structured data update cleanly across routes', async ({ p
   )
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
     'content',
-    /\/images\/og-cover\.jpg$/,
+    /\/images\/og-cover\.jpg\?v=\d+$/,
   )
   const ldBlocks = await page.locator('script[type="application/ld+json"]').allTextContents()
   expect(ldBlocks.length).toBeGreaterThanOrEqual(2)
@@ -157,6 +157,10 @@ test('seo metadata and structured data update cleanly across routes', async ({ p
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     'href',
     'https://oneday-protocol.pages.dev/zh/mind/identity',
+  )
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+    'content',
+    /\/images\/og-cover-zh\.jpg\?v=\d+$/,
   )
   expect(await page.evaluate(() => localStorage.length)).toBe(0)
 })
