@@ -13,5 +13,7 @@ export const heroImageAvifSrcSet =
   '/images/hero-engraving-768.avif 768w, /images/hero-engraving-1440.avif 1408w'
 export const heroImageWebpSrcSet =
   '/images/hero-engraving-768.webp 768w, /images/hero-engraving-1440.webp 1408w'
-export const ogImage = '/images/og-cover.jpg'
+export const ogImage = '/images/og-cover.jpg?v=2'
+export const ogImageFor = (locale: string) =>
+  locale === 'zh' ? '/images/og-cover-zh.jpg?v=2' : ogImage
 export const brand = 'One-Day Reset'

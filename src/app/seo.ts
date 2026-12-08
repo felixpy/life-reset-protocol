@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { chapters, phases } from '../domain/protocol'
 import type { Messages } from '../i18n'
 import { localeCodes, locales, type Locale } from '../i18n/locales'
-import { ogImage } from '../ui/paths'
+import { ogImageFor } from '../ui/paths'
 import { baseHref, localizedHref, type Route } from './navigation'
 
 export const SITE_ORIGIN = 'https://oneday-protocol.pages.dev'
@@ -250,7 +250,7 @@ export function useSeo(route: Route, locale: Locale, urlLocale: Locale | null, m
     setCanonical(canonicalUrl)
     setHreflangLinks(origin, route, meta.isPrivateArchive)
 
-    const ogImageUrl = `${origin}${ogImage}`
+    const ogImageUrl = `${origin}${ogImageFor(locale)}`
     setMeta('property', 'og:title', meta.title)
     setMeta('property', 'og:description', meta.description)
     setMeta('property', 'og:url', canonicalUrl)
