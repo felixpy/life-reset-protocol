@@ -505,13 +505,23 @@ function renderHtml(template: string, route: PublicRoute, locale: Locale): strin
     /<meta property="og:locale" content="[^"]*" \/>(?:\s*<meta property="og:locale:alternate" content="[^"]*" \/>)*/,
     `<meta property="og:locale" content="${ogLocale}" />\n${ogAlternates}`,
   )
+  const ogImageUrl =
+    locale === 'zh' ? `${ORIGIN}/images/og-cover-zh.jpg?v=2` : `${ORIGIN}/images/og-cover.jpg?v=2`
   html = html.replace(
-    /<meta name="twitter:title" content="[^"]*" \/>/,
+    /<meta\s+property="og:image"\s+content="[^"]*"\s*\/>/,
+    `<meta property="og:image" content="${ogImageUrl}" />`,
+  )
+  html = html.replace(
+    /<meta\s+name="twitter:title"\s+content="[^"]*"\s*\/>/,
     `<meta name="twitter:title" content="${escapeHtml(title)}" />`,
   )
   html = html.replace(
     /<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/>/,
     `<meta name="twitter:description" content="${escapeHtml(description)}" />`,
+  )
+  html = html.replace(
+    /<meta\s+name="twitter:image"\s+content="[^"]*"\s*\/>/,
+    `<meta name="twitter:image" content="${ogImageUrl}" />`,
   )
   html = html.replace(
     /<script type="application\/ld\+json">[\s\S]*?<\/script>/,
